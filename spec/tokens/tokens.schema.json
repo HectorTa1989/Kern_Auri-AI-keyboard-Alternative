@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kern design tokens",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["color", "type", "scale", "shape", "space", "tone_axes"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "color": {
+      "type": "object",
+      "required": ["stock", "key", "cyan", "magenta", "yellow"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^(stock|key|cyan|magenta|yellow)$": {
+          "type": "object",
+          "required": ["light", "dark", "role"],
+          "additionalProperties": false,
+          "properties": {
+            "light": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "dark":  { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "role":  { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "type": {
+      "type": "object",
+      "required": ["voice", "page", "system"],
+      "additionalProperties": false,
+      "properties": {
+        "voice": { "$ref": "#/$defs/face" },
+        "page": { "$ref": "#/$defs/face" },
+        "system": { "$ref": "#/$defs/face" }
+      }
+    },
+    "scale": {
+      "type": "object",
+      "required": ["caption", "body", "lead", "title", "display", "morph"],
+      "additionalProperties": false,
+      "patternProperties": { "^[a-z]+$": { "type": "integer", "minimum": 8, "maximum": 160 } }
+    },
+    "shape": {
+      "type": "object",
+      "required": ["key", "sheet", "slip", "default"],
+      "additionalProperties": false,
+      "patternProperties": { "^[a-z]+$": { "type": "integer", "minimum": 0, "maximum": 64 } }
+    },
+    "space": {
+      "type": "object",
+      "required": ["unit"],
+      "additionalProperties": false,
+      "properties": { "unit": { "type": "integer", "minimum": 1, "maximum": 16 } }
+    },
+    "tone_axes": {
+      "type": "object",
+      "required": ["as_said", "tidy", "tight", "easy", "formal"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z_]+$": {
+          "type": "object",
+          "required": ["wdth", "wght"],
+          "additionalProperties": false,
+          "properties": {
+            "wdth": { "type": "number", "minimum": 50, "maximum": 150 },
+            "wght": { "type": "integer", "minimum": 100, "maximum": 900 }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "face": {
+      "type": "object",
+      "required": ["family", "use"],
+      "additionalProperties": false,
+      "properties": {
+        "family": { "type": "string", "minLength": 1 },
+        "use": { "type": "string", "minLength": 1 },
+        "axes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" }
+          }
+        }
+      }
+    }
+  }
+}

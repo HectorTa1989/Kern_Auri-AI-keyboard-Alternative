@@ -1,0 +1,21 @@
+{
+  "description": "IPC v1 messages between the keyboard extension and the app. valid=false means decode must throw.",
+  "cases": [
+    { "name": "command start", "valid": true,  "json": { "v": 1, "kind": "command", "ts": 1765000000.5, "command": "start" } },
+    { "name": "command stop",  "valid": true,  "json": { "v": 1, "kind": "command", "ts": 1765000001.0, "command": "stop" } },
+    { "name": "command cancel", "valid": true, "json": { "v": 1, "kind": "command", "ts": 1765000002.0, "command": "cancel" } },
+    { "name": "state ready with window", "valid": true, "json": { "v": 1, "kind": "state", "ts": 1765000003.0, "state": "ready", "windowSeconds": 300 } },
+    { "name": "state recording with level", "valid": true, "json": { "v": 1, "kind": "state", "ts": 1765000004.0, "state": "recording", "level": 0.42 } },
+    { "name": "state off", "valid": true, "json": { "v": 1, "kind": "state", "ts": 1765000005.0, "state": "off" } },
+    { "name": "state error with detail", "valid": true, "json": { "v": 1, "kind": "state", "ts": 1765000006.0, "state": "error", "detail": "interrupted" } },
+    { "name": "future version", "valid": false, "json": { "v": 2, "kind": "command", "ts": 1765000000.0, "command": "start" } },
+    { "name": "command without command", "valid": false, "json": { "v": 1, "kind": "command", "ts": 1765000000.0 } },
+    { "name": "state without state", "valid": false, "json": { "v": 1, "kind": "state", "ts": 1765000000.0 } },
+    { "name": "unknown kind", "valid": false, "json": { "v": 1, "kind": "audio", "ts": 1765000000.0 } },
+    { "name": "unknown command", "valid": false, "json": { "v": 1, "kind": "command", "ts": 1765000000.0, "command": "record" } },
+    { "name": "level above 1", "valid": false, "json": { "v": 1, "kind": "state", "ts": 1765000000.0, "state": "recording", "level": 1.5 } },
+    { "name": "level negative", "valid": false, "json": { "v": 1, "kind": "state", "ts": 1765000000.0, "state": "recording", "level": -0.1 } },
+    { "name": "zero window", "valid": false, "json": { "v": 1, "kind": "state", "ts": 1765000000.0, "state": "ready", "windowSeconds": 0 } },
+    { "name": "missing version", "valid": false, "json": { "kind": "state", "ts": 1765000000.0, "state": "off" } }
+  ]
+}

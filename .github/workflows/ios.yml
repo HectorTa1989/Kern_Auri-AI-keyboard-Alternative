@@ -1,0 +1,71 @@
+# UNVERIFIED in Phase 0: no Mac available when this was written. The first run is spike S6.
+name: ios
+on:
+  push:
+    paths: ["ios/**", "spec/**", ".github/workflows/ios.yml"]
+  pull_request:
+    paths: ["ios/**", "spec/**", ".github/workflows/ios.yml"]
+jobs:
+  core-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.0"
+      - name: KernCore tests (pure Swift, no Apple frameworks)
+        working-directory: ios/Packages/KernCore
+        run: swift test
+
+  build:
+    runs-on: macos-latest   # macOS minutes cost more than Linux on private repos; keep this job lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Local config (placeholders unless repository variables are set)
+        run: |
+          cat > ios/Config/Local.xcconfig <<EOF
+          KERN_BUNDLE_PREFIX = ${{ vars.KERN_BUNDLE_PREFIX || 'com.kern.placeholder' }}
+          DEVELOPMENT_TEAM = ${{ secrets.APPLE_TEAM_ID }}
+          EOF
+      - run: brew install xcodegen
+      - name: Generate the Xcode project
+        working-directory: ios
+        run: xcodegen generate
+      - name: Compile for device, unsigned
+        working-directory: ios
+        run: |
+          xcodebuild -project Kern.xcodeproj -scheme Kern \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 40
+
+  beta:
+    # Runs only after the one-time Apple setup is done (docs/ios-one-time-setup.md) and IOS_BETA=true is set.
+    if: github.ref == 'refs/heads/main' && vars.IOS_BETA == 'true'
+    needs: [core-tests, build]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Local config
+        run: |
+          cat > ios/Config/Local.xcconfig <<EOF
+          KERN_BUNDLE_PREFIX = ${{ vars.KERN_BUNDLE_PREFIX }}
+          DEVELOPMENT_TEAM = ${{ secrets.APPLE_TEAM_ID }}
+          EOF
+      - run: brew install xcodegen
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: ios
+      - name: Generate project
+        working-directory: ios
+        run: xcodegen generate
+      - name: Build, sign, upload to TestFlight
+        working-directory: ios
+        env:
+          KERN_BUNDLE_PREFIX: ${{ vars.KERN_BUNDLE_PREFIX }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: bundle exec fastlane beta

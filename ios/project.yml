@@ -1,0 +1,98 @@
+name: Kern
+options:
+  bundleIdPrefix: com.kern
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config/Kern.xcconfig
+  Release: Config/Kern.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.0"        # Swift 6 language mode comes later; Phase 0 favours "compiles first time" in CI
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "0.0.1"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  KernCore:
+    path: Packages/KernCore
+  KernUI:
+    path: Packages/KernUI
+targets:
+  Kern:
+    type: application
+    platform: iOS
+    sources:
+      - path: Kern
+    dependencies:
+      - package: KernCore
+      - package: KernUI
+        product: KernUI
+      - package: KernUI
+        product: KernDesignTokens
+      - target: KernKeyboard
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(KERN_BUNDLE_PREFIX)
+        TARGETED_DEVICE_FAMILY: "1"
+    entitlements:
+      path: Kern/Kern.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(KERN_APP_GROUP)
+    info:
+      path: Kern/Info.plist
+      properties:
+        CFBundleDisplayName: Kern
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        KernAppGroup: $(KERN_APP_GROUP)
+        UILaunchScreen: {}
+        UIBackgroundModes:
+          - audio
+        NSMicrophoneUsageDescription: Kern listens only while you keep the mic window open, so the keyboard can dictate.
+  KernKeyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: KernKeyboard
+    dependencies:
+      - package: KernCore
+      - package: KernUI
+        product: KernDesignTokens
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(KERN_BUNDLE_PREFIX).keyboard
+        APPLICATION_EXTENSION_API_ONLY: YES
+        TARGETED_DEVICE_FAMILY: "1"
+    entitlements:
+      path: KernKeyboard/KernKeyboard.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(KERN_APP_GROUP)
+    info:
+      path: KernKeyboard/Info.plist
+      properties:
+        CFBundleDisplayName: Kern
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        KernAppGroup: $(KERN_APP_GROUP)
+        KernDebugOverlay: true
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            IsASCIICapable: true
+            PrefersRightToLeft: false
+            PrimaryLanguage: en-US
+            RequestsOpenAccess: true
+schemes:
+  Kern:
+    build:
+      targets:
+        Kern: all
+    run:
+      config: Debug
+    archive:
+      config: Release

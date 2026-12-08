@@ -1,0 +1,5 @@
+// Defaults for a fresh clone. Real values go in Config/Local.xcconfig (gitignored; CI writes it).
+KERN_BUNDLE_PREFIX = com.kern.placeholder
+KERN_APP_GROUP = group.$(KERN_BUNDLE_PREFIX)
+DEVELOPMENT_TEAM =
+#include? "Local.xcconfig"

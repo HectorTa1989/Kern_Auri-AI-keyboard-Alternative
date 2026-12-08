@@ -1,0 +1,20 @@
+name: spec-check
+on:
+  push:
+  pull_request:
+jobs:
+  tokens:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generated token files are up to date
+        run: node scripts/generate-tokens.mjs --check
+      - name: Tokens match the schema
+        run: npx --yes ajv-cli@5.0.0 validate --spec=draft2020 -s spec/tokens/tokens.schema.json -d spec/tokens/tokens.json
+      - name: Contrast ratios meet their thresholds
+        run: node scripts/check-contrast.mjs
+      - name: All spec JSON parses
+        run: python3 scripts/validate-json.py

@@ -1,0 +1,45 @@
+# Verification log
+
+Every external fact this repo relies on. "Verified" means I read it in a primary or clearly authoritative source
+or ran it. "Unverified" means written from memory or a secondary source and must be checked. Dates are 2026-12-07
+unless stated. Sources I could only reach through search results are marked (search).
+
+## Verified
+
+| What | Source | Verdict |
+|------|--------|---------|
+| AGP 9.4.0 (September 2026) exists and needs Gradle 9.6.0; AGP 9.3 needs 9.5.0; AGP 9.2 needs 9.4.1 | developer.android.com AGP 9.4, 9.3, 9.2 release notes (search) | Used AGP 9.4.0 and Gradle 9.6.0. I did not confirm 9.4.x is the newest stable. A later patch may exist |
+| AGP 9 has built-in Kotlin; do not apply `org.jetbrains.kotlin.android`; JDK 17 minimum | AGP 9.0 release notes (search) | Build files follow this |
+| AGP 10.0 is planned for late 2026; opt-out flags for built-in Kotlin and the new DSL go away | AGP roadmap page (search) | Not used. Don't set `android.builtInKotlin=false` |
+| Compose BOM 2026.11.01 is the November '26 stable release and requires Kotlin 2.2+ and compileSdk 37.1; Compose 1.12+ needs compileSdk 37 and AGP 9 | Android Developers blog and Compose setup docs (search) | Chose BOM **2026.09.00** with compileSdk 37 to avoid the 37.1 requirement. Upgrade later on purpose |
+| `activity-compose` 1.13.0 | Compose setup doc snippet (search) | Used |
+| Anybody: SIL OFL, axes wdth 50 to 150, wght 100 to 900 | `google/fonts` `ofl/anybody/METADATA.pb` and `OFL.txt`, fetched from raw.githubusercontent.com | Bundled in the S5 screen. Licence text in `licenses/` |
+| Literata: SIL OFL, axes opsz 7 to 72, wght 200 to 900, supports Vietnamese | `google/fonts` METADATA.pb (search) and `OFL.txt` fetched | Not bundled yet |
+| Gradle wrapper files for 9.6.0 | `gradle/gradle` tag v9.6.0 on raw.githubusercontent.com. The jar has the zip signature | Checksum not compared (services.gradle.org unreachable here). Regenerate with `./gradlew wrapper --gradle-version 9.6.0` if in doubt |
+| Contrast: Key on Stock 15.64:1; magenta on Stock 4.58:1; cyan on Stock 3.45:1 | `scripts/check-contrast.mjs` (WCAG formula), run locally | Matches the plan's figures |
+| Pure Kotlin compiles and 12 tests pass | kotlinc 2.3.10 on JVM 21, real test files run through a JUnit shim | Gradle's own JUnit run not done |
+| Tokens JSON validates against its schema, and a bad value fails both ajv-cli and the generator | `ajv-cli@5.0.0` and the generator, run locally | CI runs the same commands |
+| Keyboard extensions: no network and no writing to the shared group container by default (reading permitted); Full Access enables both | Apple, "Configuring open access for a custom keyboard" (search) | Phase 0 needs Full Access for the mic key and logs |
+| Custom keyboards have no microphone access (iOS 8 era documentation) | Apple Documentation Archive, Custom Keyboard (search) | Consistent with developer forum threads cited in the plan. Old, so treat as a floor |
+| Apple engineer: no public API to identify or return to the host app; 4.4.1 forbids launching other apps besides Settings | Apple Developer Forums threads (search); earlier session | Not Apple's official documentation |
+| ML Kit GenAI is limited to named devices and inference only in the top foreground app | Google ML Kit GenAI docs (search, earlier session) | S4 deferred |
+| Auri's feature list, platforms, pricing | App Store listing, stored copy dated 2026-11-06 | Developer claims |
+
+## Unverified (written from memory; check before relying on them)
+
+| What | Where it is used | How it will show up |
+|------|------------------|---------------------|
+| Kotlin 2.3.10 is compatible with the KGP that AGP 9.4.0 resolves, and with the Compose compiler plugin at the same version | `android/gradle/libs.versions.toml` | Gradle reports a Kotlin/Compose version mismatch. Fix per the comment in that file. One doc snippet showed a Compose plugin at 2.4.10, so a newer Kotlin exists |
+| `FontVariation.width/weight`, `Font(resId, variationSettings=...)` are stable (no OptIn needed) | `FontMorphSpike.kt` | Compile error naming the opt-in |
+| `androidx.lifecycle.setViewTreeLifecycleOwner`, `setViewTreeViewModelStoreOwner`, `androidx.savedstate.setViewTreeSavedStateRegistryOwner` extension imports | `KernIme.kt` | Unresolved reference. Use the `ViewTree...Owner.set(view, owner)` static form |
+| `android.useAndroidX` and `nonTransitiveRClass` are still accepted by AGP 9.4 | `gradle.properties` | Warning or error at configure time |
+| Gradle can auto-download SDK platform 37 on a GitHub runner | `android.yml` | Build fails asking for licences or the platform |
+| `os_proc_available_memory()` is reachable with `import os`; `task_info`/`task_vm_info` code shape | `DebugOverlay.swift` | Swift compile error |
+| `AVAudioApplication.requestRecordPermission()` async form (iOS 17) | `MicSession.swift` | Swift compile error |
+| `UIInputViewController.hasFullAccess`, `needsInputModeSwitchKey`, `handleInputModeList(from:with:)` | `KeyboardViewController.swift` | Swift compile error |
+| XcodeGen: `configFiles`, `entitlements.properties`, `info.properties`, `$(VAR)` pass-through | `ios/project.yml` | `xcodegen generate` error, or a wrong plist |
+| fastlane action parameters (`app_store_connect_api_key`, `build_app`, `upload_to_testflight`) | `ios/fastlane/Fastfile` | Lane error |
+| Cloud signing through an App Store Connect API key with `-allowProvisioningUpdates` works for your account role | `Fastfile` | Signing error. Fall back to `match` |
+| `swift-actions/setup-swift@v2` accepts `6.0`; `macos-latest` has a suitable Xcode | `ios.yml` | Workflow error |
+| Guideline 4.4.1's exact current wording, including number and decimal keyboard types | `docs/spikes/S8-*.md` | Read it on developer.apple.com |
+| Word-list and keyboard-engine licences | S7 | Not chosen, so not checked |

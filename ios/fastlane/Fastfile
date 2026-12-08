@@ -1,0 +1,44 @@
+# UNVERIFIED in Phase 0: written from fastlane and xcodebuild documentation but never run (no Mac here).
+# The first CI run of `beta` is spike S6. Read docs/ios-one-time-setup.md first.
+default_platform(:ios)
+
+platform :ios do
+  desc "Compile for a device with signing off. Proves the project builds. No Apple account needed."
+  lane :build_unsigned do
+    build_app(
+      project: "Kern.xcodeproj",
+      scheme: "Kern",
+      destination: "generic/platform=iOS",
+      skip_archive: true,
+      skip_codesigning: true,
+      xcargs: "CODE_SIGNING_ALLOWED=NO"
+    )
+  end
+
+  desc "Archive, sign with an App Store Connect API key, upload to TestFlight."
+  lane :beta do
+    key_path = File.expand_path("AuthKey.p8", Dir.pwd)
+    File.write(key_path, ENV.fetch("ASC_KEY_P8"))
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_filepath: key_path,
+      in_house: false
+    )
+    build_number = (ENV["GITHUB_RUN_NUMBER"] || Time.now.utc.strftime("%y%m%d%H%M")).to_s
+    build_app(
+      project: "Kern.xcodeproj",
+      scheme: "Kern",
+      export_method: "app-store",
+      # Cloud signing through the API key. If Apple rejects this for your account role, switch to `match`.
+      xcargs: [
+        "-allowProvisioningUpdates",
+        "-authenticationKeyPath #{key_path}",
+        "-authenticationKeyID #{ENV.fetch('ASC_KEY_ID')}",
+        "-authenticationKeyIssuerID #{ENV.fetch('ASC_ISSUER_ID')}",
+        "CURRENT_PROJECT_VERSION=#{build_number}"
+      ].join(" ")
+    )
+    upload_to_testflight(api_key: api_key, skip_waiting_for_build_processing: true)
+  end
+end

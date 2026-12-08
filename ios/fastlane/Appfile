@@ -1,0 +1,3 @@
+# Identifiers come from the environment so nothing account-specific is committed.
+app_identifier(ENV["KERN_BUNDLE_PREFIX"] || "com.kern.placeholder")
+team_id(ENV["APPLE_TEAM_ID"]) if ENV["APPLE_TEAM_ID"]
