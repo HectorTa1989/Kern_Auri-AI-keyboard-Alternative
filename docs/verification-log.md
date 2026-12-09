@@ -28,6 +28,10 @@ unless stated. Sources I could only reach through search results are marked (sea
 | Redline engine: Kotlin (JDK 21) and the Node 22 reference (`Intl.Segmenter`) agree on 23 tokenizer vectors, 32 diff vectors and 22 shift vectors; invariants hold on 500 random edits | `scripts/redline-reference.mjs`, `scripts/gen-redline-vectors.mjs`, Kotlin tests run locally | Two mutations (tie-break, double-tap window) are caught by the vectors |
 | Layout validator rejects bad layouts and accepts the real ones | `scripts/test-layouts.mjs`, run locally | CI runs it |
 
+| Gateway behaviour (session, transform streaming, validation, limits, kill switch, fail-closed config, logging) | 50 vitest tests under Node 22 plus `tsc --noEmit`; 4 of 5 deliberate mutations caught, the fifth is a redundant check | Never run on the Workers runtime |
+| OpenAPI 3.0.3 contract is valid | `openapi-spec-validator`, run locally | CI runs it |
+| npm resolved `hono 5.0.0`, `vitest 5.1.2`, `typescript 7.0.2`, `yaml 2.9.1` on 2026-12-09 | `npm install --save-exact`, lockfile committed, 0 audit findings reported | Newer than my own knowledge; skim changelogs |
+
 ## Unverified (written from memory; check before relying on them)
 
 | What | Where it is used | How it will show up |
@@ -50,3 +54,6 @@ unless stated. Sources I could only reach through search results are marked (sea
 | Swift's `Character` segmentation and `generalCategory` match Kotlin and JS on every tokenizer vector | `RedlineTests.swift` | `swift test` on the Linux runner |
 | `precomposedStringWithCanonicalMapping` is available in swift-corelibs-foundation on Linux | `Redline.swift` | Compile or runtime failure in `core-tests` |
 | `Layouts.swift` type-checks in reasonable time | `Layouts.swift` | "Expression too complex" or a slow build |
+| Play Integrity and App Attest verification flows as outlined in `docs/gateway-setup.md` | Future `AttestationVerifier` implementations | Read Google's and Apple's current docs first |
+| The gateway runs unchanged on the Cloudflare Workers runtime; `wrangler.toml` and `compatibility_date` are valid | `edge/` | `wrangler dev` |
+| Streaming `ReadableStream` `pull` semantics behave the same on Workers as under Node | `src/app.ts` | Run it on Workers and disconnect a client mid-stream |

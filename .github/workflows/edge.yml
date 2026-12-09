@@ -1,0 +1,24 @@
+name: edge
+on:
+  push:
+    paths: ["edge/**", "spec/prompts/**", "spec/api/**", ".github/workflows/edge.yml"]
+  pull_request:
+    paths: ["edge/**", "spec/prompts/**", "spec/api/**", ".github/workflows/edge.yml"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: edge
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: edge/package-lock.json
+      - run: npm ci
+      - name: Bundled prompts are up to date
+        run: npm run generate:check
+      - run: npm run typecheck
+      - run: npm test

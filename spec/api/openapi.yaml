@@ -1,0 +1,177 @@
+openapi: 3.0.3
+info:
+  title: Kern gateway
+  version: 0.1.0
+  description: >
+    Stateless gateway between the Kern apps and an AI provider. No accounts, no stored text.
+    Phase 2 covers session, transform and entitlement. Ask and dictation come in later phases.
+servers:
+  - url: https://gateway.example.invalid
+paths:
+  /v1/session:
+    post:
+      summary: Exchange a device attestation for a short-lived token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionRequest"
+      responses:
+        "200":
+          description: Token issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionResponse"
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+  /v1/transform:
+    post:
+      summary: Fix, rephrase, translate or continue text. Streams server-sent events.
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransformRequest"
+      responses:
+        "200":
+          description: >
+            A stream of events, each a line `data: <json>` followed by a blank line.
+            Events are delta, done and error. See TransformEvent.
+          content:
+            text/event-stream:
+              schema:
+                $ref: "#/components/schemas/TransformEvent"
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /v1/entitlement:
+    get:
+      summary: "Current plan and today's usage (a stub in Phase 2, always free)"
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: Plan and usage
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Entitlement"
+        "401": { $ref: "#/components/responses/Error" }
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorBody"
+  schemas:
+    Platform:
+      type: string
+      enum: [android, ios]
+    ErrorCode:
+      type: string
+      description: >
+        The six codes from the plan, plus two added for malformed or unauthenticated requests.
+        Clients map each code to one plain-language message.
+      enum: [quota, rate, too_long, unsupported, provider, attestation, bad_request, auth]
+    ErrorBody:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { $ref: "#/components/schemas/ErrorCode" }
+            message: { type: string }
+            retryAfterSec: { type: integer, minimum: 1 }
+    SessionRequest:
+      type: object
+      required: [platform, attestation]
+      properties:
+        platform: { $ref: "#/components/schemas/Platform" }
+        attestation:
+          description: Play Integrity token (android) or App Attest assertion (ios). Opaque to clients.
+        app: { type: string }
+    SessionResponse:
+      type: object
+      required: [token, expiresIn]
+      properties:
+        token: { type: string }
+        expiresIn: { type: integer, description: Seconds }
+    TransformRequest:
+      type: object
+      required: [task, text, client]
+      properties:
+        task: { type: string, enum: [fix, rephrase, translate, continue] }
+        style:
+          type: string
+          description: Required for rephrase.
+          enum: [clearer, shorter, friendlier, formal, casual, persuasive, simpler, confident]
+        targetLang:
+          type: string
+          description: Required for translate.
+          enum: [en, es, fr, de, pt, it, vi, ja, ko, zh-Hans, ru, ar]
+        text:
+          type: string
+          minLength: 1
+          description: At most 2000 characters (Unicode code points). Only the selection or current paragraph, never the whole field.
+        context:
+          type: object
+          properties:
+            before: { type: string, maxLength: 500 }
+            after: { type: string, maxLength: 500 }
+        client:
+          type: object
+          required: [platform, app, locale]
+          properties:
+            platform: { $ref: "#/components/schemas/Platform" }
+            app: { type: string }
+            locale: { type: string }
+    TransformEvent:
+      oneOf:
+        - type: object
+          required: [type, text]
+          properties:
+            type: { type: string, enum: [delta] }
+            text: { type: string }
+        - type: object
+          required: [type, usage]
+          properties:
+            type: { type: string, enum: [done] }
+            usage:
+              type: object
+              required: [in, out]
+              properties:
+                in: { type: integer }
+                out: { type: integer }
+        - type: object
+          required: [type, code]
+          properties:
+            type: { type: string, enum: [error] }
+            code: { $ref: "#/components/schemas/ErrorCode" }
+    Entitlement:
+      type: object
+      required: [plan, limits, used]
+      properties:
+        plan: { type: string, enum: [free, pro] }
+        limits:
+          type: object
+          properties:
+            dailyTransforms: { type: integer }
+        used:
+          type: object
+          properties:
+            transforms: { type: integer }

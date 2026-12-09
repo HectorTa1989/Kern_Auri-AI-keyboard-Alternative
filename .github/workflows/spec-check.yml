@@ -26,3 +26,7 @@ jobs:
         run: |
           node scripts/gen-redline-vectors.mjs > /dev/null
           git diff --exit-code spec/vectors
+      - name: OpenAPI contract is valid
+        run: |
+          pip install openapi-spec-validator pyyaml
+          python3 scripts/validate-openapi.py
