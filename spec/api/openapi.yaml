@@ -50,6 +50,30 @@ paths:
         "401": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
+  /v1/ask:
+    post:
+      summary: >-
+        Ask a question. Returns typed answer blocks as server-sent events. Blocks arrive after the model has
+        finished (there is no token streaming yet). Any proposed action always has needsApproval true.
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AskRequest"
+      responses:
+        "200":
+          description: A stream of block events followed by one done event.
+          content:
+            text/event-stream:
+              schema:
+                $ref: "#/components/schemas/AskEvent"
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
   /v1/entitlement:
     get:
       summary: "Current plan and today's usage (a stub in Phase 2, always free)"
@@ -157,6 +181,66 @@ components:
               properties:
                 in: { type: integer }
                 out: { type: integer }
+        - type: object
+          required: [type, code]
+          properties:
+            type: { type: string, enum: [error] }
+            code: { $ref: "#/components/schemas/ErrorCode" }
+    AskRequest:
+      type: object
+      required: [messages, client]
+      properties:
+        mode: { type: string, enum: [auto, fast, think], default: auto }
+        persona: { type: string, enum: [default], description: Only the default persona exists until five are chosen. }
+        messages:
+          type: array
+          minItems: 1
+          maxItems: 20
+          description: The last message must be from the user. At most 4000 characters each and 12000 in total.
+          items:
+            type: object
+            required: [role, text]
+            properties:
+              role: { type: string, enum: [user, assistant] }
+              text: { type: string, minLength: 1 }
+        memory: { type: string, maxLength: 2000, description: Facts the person asked the app to remember. Omit to ask without memory. }
+        allowTools: { type: boolean, default: false }
+        context:
+          type: object
+          description: Required when allowTools is true.
+          required: [tz, now, locale]
+          properties:
+            tz: { type: string }
+            now: { type: string, description: ISO 8601 with a UTC offset }
+            locale: { type: string }
+        client:
+          type: object
+          required: [platform, app, locale]
+          properties:
+            platform: { $ref: "#/components/schemas/Platform" }
+            app: { type: string }
+            locale: { type: string }
+    AskEvent:
+      oneOf:
+        - type: object
+          required: [type, index, block]
+          properties:
+            type: { type: string, enum: [block] }
+            index: { type: integer }
+            block:
+              description: One block from spec/blocks/schema.json
+              type: object
+        - type: object
+          required: [type, usage, fallback, invalid]
+          properties:
+            type: { type: string, enum: [done] }
+            usage:
+              type: object
+              properties:
+                in: { type: integer }
+                out: { type: integer }
+            fallback: { type: boolean, description: True when the model never produced valid blocks and its plain text is shown instead. }
+            invalid: { type: integer, description: Elements the gateway dropped or converted. }
         - type: object
           required: [type, code]
           properties:

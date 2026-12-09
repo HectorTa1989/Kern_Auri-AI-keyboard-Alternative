@@ -1,0 +1,18 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "kern/tools/contact.lookup",
+ "title": "contact.lookup",
+ "description": "Look up a contact by name. Read-only.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "query"
+ ],
+ "properties": {
+  "query": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 100
+  }
+ }
+}

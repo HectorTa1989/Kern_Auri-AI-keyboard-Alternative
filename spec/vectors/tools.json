@@ -1,0 +1,464 @@
+{
+ "description": "Tool call vectors. valid = passes the full validator (structure and meaning). schemaValid = passes the JSON Schema alone; null when no schema exists. Dates that look right but do not exist are schemaValid=true, valid=false on purpose.",
+ "cases": [
+  {
+   "name": "event with start and end",
+   "tool": "calendar.create",
+   "args": {
+    "title": "Standup",
+    "start": "2026-12-11T09:30:00+07:00",
+    "end": "2026-12-11T10:00:00+07:00"
+   },
+   "valid": true,
+   "schemaValid": true
+  },
+  {
+   "name": "event with only a start",
+   "tool": "calendar.create",
+   "args": {
+    "title": "Dentist",
+    "start": "2026-12-11T16:00:00+07:00"
+   },
+   "valid": true,
+   "schemaValid": true
+  },
+  {
+   "name": "UTC time with Z",
+   "tool": "calendar.create",
+   "args": {
+    "title": "Call",
+    "start": "2026-12-11T02:00Z"
+   },
+   "valid": true,
+   "schemaValid": true
+  },
+  {
+   "name": "all day event",
+   "tool": "calendar.create",
+   "args": {
+    "title": "Holiday",
+    "start": "2026-12-25",
+    "allDay": true
+   },
+   "valid": true,
+   "schemaValid": true
+  },
+  {
+   "name": "multi day all day event",
+   "tool": "calendar.create",
+   "args": {
+    "title": "Trip",
+    "start": "2026-12-26",
+    "end": "2026-12-29",
+    "allDay": true
+   },
+   "valid": true,
+   "schemaValid": true
+  },
+  {
+   "name": "leap day in a leap year",
+   "tool": "calendar.create",
+   "args": {
+    "title": "Leap",
+    "start": "2028-02-29T09:00:00Z"
+   },
+   "valid": true,
+   "schemaValid": true
+  },
+  {
+   "name": "largest offset +14:00",
+   "tool": "calendar.create",
+   "args": {
+    "title": "Kiritimati",
+    "start": "2026-12-11T09:00:00+14:00"
+   },
+   "valid": true,
+   "schemaValid": true
+  },
+  {
+   "name": "smallest offset -12:00",
+   "tool": "calendar.create",
+   "args": {
+    "title": "Baker",
+    "start": "2026-12-11T09:00:00-12:00"
+   },
+   "valid": true,
+   "schemaValid": true
+  },
+  {
+   "name": "fractional seconds",
+   "tool": "calendar.create",
+   "args": {
+    "title": "Precise",
+    "start": "2026-12-11T09:00:00.250Z"
+   },
+   "valid": true,
+   "schemaValid": true
+  },
+  {
+   "name": "location and notes",
+   "tool": "calendar.create",
+   "args": {
+    "title": "Lunch",
+    "start": "2026-12-11T12:00:00+07:00",
+    "location": "Cafe",
+    "notes": "Bring the report"
+   },
+   "valid": true,
+   "schemaValid": true
+  },
+  {
+   "name": "missing title",
+   "tool": "calendar.create",
+   "args": {
+    "start": "2026-12-11T09:00:00Z"
+   },
+   "valid": false,
+   "schemaValid": false
+  },
+  {
+   "name": "empty title",
+   "tool": "calendar.create",
+   "args": {
+    "title": "",
+    "start": "2026-12-11T09:00:00Z"
+   },
+   "valid": false,
+   "schemaValid": false
+  },
+  {
+   "name": "title too long",
+   "tool": "calendar.create",
+   "args": {
+    "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "start": "2026-12-11T09:00:00Z"
+   },
+   "valid": false,
+   "schemaValid": false
+  },
+  {
+   "name": "start without an offset",
+   "tool": "calendar.create",
+   "args": {
+    "title": "A",
+    "start": "2026-12-11T09:00:00"
+   },
+   "valid": false,
+   "schemaValid": false
+  },
+  {
+   "name": "date that does not exist",
+   "tool": "calendar.create",
+   "args": {
+    "title": "A",
+    "start": "2026-02-30T09:00:00Z"
+   },
+   "valid": false,
+   "schemaValid": true
+  },
+  {
+   "name": "leap day in a common year",
+   "tool": "calendar.create",
+   "args": {
+    "title": "A",
+    "start": "2027-02-29T09:00:00Z"
+   },
+   "valid": false,
+   "schemaValid": true
+  },
+  {
+   "name": "hour 25",
+   "tool": "calendar.create",
+   "args": {
+    "title": "A",
+    "start": "2026-12-11T25:00:00Z"
+   },
+   "valid": false,
+   "schemaValid": true
+  },
+  {
+   "name": "minute 60",
+   "tool": "calendar.create",
+   "args": {
+    "title": "A",
+    "start": "2026-12-11T09:60:00Z"
+   },
+   "valid": false,
+   "schemaValid": true
+  },
+  {
+   "name": "leap second",
+   "tool": "calendar.create",
+   "args": {
+    "title": "A",
+    "start": "2026-12-11T09:00:60Z"
+   },
+   "valid": false,
+   "schemaValid": true
+  },
+  {
+   "name": "offset +15:00",
+   "tool": "calendar.create",
+   "args": {
+    "title": "A",
+    "start": "2026-12-11T09:00:00+15:00"
+   },
+   "valid": false,
+   "schemaValid": true
+  },
+  {
+   "name": "offset -13:00",
+   "tool": "calendar.create",
+   "args": {
+    "title": "A",
+    "start": "2026-12-11T09:00:00-13:00"
+   },
+   "valid": false,
+   "schemaValid": true
+  },
+  {
+   "name": "offset minutes 75",
+   "tool": "calendar.create",
+   "args": {
+    "title": "A",
+    "start": "2026-12-11T09:00:00+05:75"
+   },
+   "valid": false,
+   "schemaValid": true
+  },
+  {
+   "name": "end before start",
+   "tool": "calendar.create",
+   "args": {
+    "title": "A",
+    "start": "2026-12-11T10:00:00+07:00",
+    "end": "2026-12-11T09:00:00+07:00"
+   },
+   "valid": false,
+   "schemaValid": true
+  },
+  {
+   "name": "end equal to start",
+   "tool": "calendar.create",
+   "args": {
+    "title": "A",
+    "start": "2026-12-11T10:00:00+07:00",
+    "end": "2026-12-11T10:00:00+07:00"
+   },
+   "valid": false,
+   "schemaValid": true
+  },
+  {
+   "name": "end before start across offsets (the text sorts the other way)",
+   "tool": "calendar.create",
+   "args": {
+    "title": "A",
+    "start": "2026-12-11T09:00:00Z",
+    "end": "2026-12-11T10:00:00+07:00"
+   },
+   "valid": false,
+   "schemaValid": true
+  },
+  {
+   "name": "end after start across offsets (the text sorts the other way)",
+   "tool": "calendar.create",
+   "args": {
+    "title": "A",
+    "start": "2026-12-11T10:00:00+07:00",
+    "end": "2026-12-11T09:00:00Z"
+   },
+   "valid": true,
+   "schemaValid": true
+  },
+  {
+   "name": "all day with a time",
+   "tool": "calendar.create",
+   "args": {
+    "title": "A",
+    "start": "2026-12-25T09:00:00Z",
+    "allDay": true
+   },
+   "valid": false,
+   "schemaValid": true
+  },
+  {
+   "name": "timed event with a bare date",
+   "tool": "calendar.create",
+   "args": {
+    "title": "A",
+    "start": "2026-12-25"
+   },
+   "valid": false,
+   "schemaValid": true
+  },
+  {
+   "name": "all day end before start",
+   "tool": "calendar.create",
+   "args": {
+    "title": "A",
+    "start": "2026-12-26",
+    "end": "2026-12-25",
+    "allDay": true
+   },
+   "valid": false,
+   "schemaValid": true
+  },
+  {
+   "name": "unknown field",
+   "tool": "calendar.create",
+   "args": {
+    "title": "A",
+    "start": "2026-12-11T09:00:00Z",
+    "attendees": [
+     "x"
+    ]
+   },
+   "valid": false,
+   "schemaValid": false
+  },
+  {
+   "name": "wrong type for allDay",
+   "tool": "calendar.create",
+   "args": {
+    "title": "A",
+    "start": "2026-12-11T09:00:00Z",
+    "allDay": "yes"
+   },
+   "valid": false,
+   "schemaValid": false
+  },
+  {
+   "name": "start is a number",
+   "tool": "calendar.create",
+   "args": {
+    "title": "A",
+    "start": 1765000000
+   },
+   "valid": false,
+   "schemaValid": false
+  },
+  {
+   "name": "reminder with due",
+   "tool": "reminder.create",
+   "args": {
+    "title": "Call landlord",
+    "due": "2026-12-11T09:00:00+07:00"
+   },
+   "valid": true,
+   "schemaValid": true
+  },
+  {
+   "name": "reminder without due",
+   "tool": "reminder.create",
+   "args": {
+    "title": "Buy milk"
+   },
+   "valid": true,
+   "schemaValid": true
+  },
+  {
+   "name": "reminder with notes",
+   "tool": "reminder.create",
+   "args": {
+    "title": "Pay rent",
+    "notes": "Transfer before noon"
+   },
+   "valid": true,
+   "schemaValid": true
+  },
+  {
+   "name": "reminder missing title",
+   "tool": "reminder.create",
+   "args": {
+    "due": "2026-12-11T09:00:00Z"
+   },
+   "valid": false,
+   "schemaValid": false
+  },
+  {
+   "name": "reminder due without offset",
+   "tool": "reminder.create",
+   "args": {
+    "title": "A",
+    "due": "2026-12-11T09:00:00"
+   },
+   "valid": false,
+   "schemaValid": false
+  },
+  {
+   "name": "reminder due on a date that does not exist",
+   "tool": "reminder.create",
+   "args": {
+    "title": "A",
+    "due": "2026-04-31T09:00:00Z"
+   },
+   "valid": false,
+   "schemaValid": true
+  },
+  {
+   "name": "reminder due as a date only",
+   "tool": "reminder.create",
+   "args": {
+    "title": "A",
+    "due": "2026-12-11"
+   },
+   "valid": false,
+   "schemaValid": false
+  },
+  {
+   "name": "contact query",
+   "tool": "contact.lookup",
+   "args": {
+    "query": "Sara"
+   },
+   "valid": true,
+   "schemaValid": true
+  },
+  {
+   "name": "contact query with spaces and accents",
+   "tool": "contact.lookup",
+   "args": {
+    "query": "Nguyễn Văn An"
+   },
+   "valid": true,
+   "schemaValid": true
+  },
+  {
+   "name": "contact empty query",
+   "tool": "contact.lookup",
+   "args": {
+    "query": ""
+   },
+   "valid": false,
+   "schemaValid": false
+  },
+  {
+   "name": "contact query too long",
+   "tool": "contact.lookup",
+   "args": {
+    "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "valid": false,
+   "schemaValid": false
+  },
+  {
+   "name": "contact unknown field",
+   "tool": "contact.lookup",
+   "args": {
+    "query": "Sara",
+    "limit": 5
+   },
+   "valid": false,
+   "schemaValid": false
+  },
+  {
+   "name": "unknown tool",
+   "tool": "email.send",
+   "args": {
+    "to": "a@b.c"
+   },
+   "valid": false,
+   "schemaValid": null
+  }
+ ]
+}

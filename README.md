@@ -4,7 +4,7 @@ A keyboard with an assistant inside it. Native Kotlin on Android, native Swift o
 `docs/kern-building-plan.md`; the standing rules for AI-assisted work are in `CLAUDE.md`; the per-phase
 prompts are in `docs/prompts/`.
 
-**Status: Phase 0 (spikes and scaffolding), plus the device-free parts of Phase 1, the redline engine and the gateway half of Phase 2. See `docs/phase-1-progress.md` and `docs/phase-2-progress.md`.** Nothing here is a product yet. The Android keyboard types
+**Status: Phase 0 (spikes and scaffolding), plus the device-free parts of Phase 1, the redline engine and the gateway half of Phase 2. See `docs/phase-1-progress.md`, `docs/phase-2-progress.md` and `docs/phase-4-5-progress.md`.** Nothing here is a product yet. The Android keyboard types
 "a" and backspace. The iOS keyboard types "a", space and backspace and tests the microphone handoff.
 Both exist to measure things on real phones.
 
@@ -17,7 +17,7 @@ Both exist to measure things on real phones.
 | Android Gradle project, IME, app, S3 and S5 screens | **Written, never compiled.** No Android SDK in the authoring environment. The `android` workflow is the first real build |
 | Swift packages `KernCore` and `KernUI` | **Written, never compiled.** No Swift toolchain in the authoring environment. The `ios` workflow's Linux job is the first real test run |
 | iOS app, keyboard extension, XcodeGen spec, fastlane | **Written, never compiled.** No Mac. First run is spike S6 |
-| Edge gateway (`edge/`): session, transform streaming, limits, fail-closed config | 50 tests pass under Node 22 and the typecheck is clean. Never run on the Workers runtime. **No real attestation and no real AI provider exist yet**, so it cannot be deployed. See `edge/README.md` |
+| Edge gateway (`edge/`): session, transform and Ask (typed blocks, validated tool proposals), limits, fail-closed config | 166 tests pass under Node 22 and the typecheck is clean. Never run on the Workers runtime. **No real attestation and no real AI provider exist yet**, so it cannot be deployed. See `edge/README.md` |
 | All spikes | Code and test scripts are ready. **No result has been measured.** See `docs/phase-0-verdict.md` |
 
 ## First steps

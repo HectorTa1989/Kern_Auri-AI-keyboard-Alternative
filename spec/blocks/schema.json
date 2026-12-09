@@ -1,0 +1,278 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "kern/blocks",
+ "title": "Kern answer blocks",
+ "description": "What the gateway sends to the apps. Models produce a looser version; the gateway normalises it to this shape or drops the block. Lengths count characters (code points). Rows of compare and table must each have exactly as many cells as columns (a semantic rule JSON Schema cannot express; the gateway and the vectors enforce it). Chart value arrays must match xLabels in length (same).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "blocks"
+ ],
+ "properties": {
+  "blocks": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 20,
+   "items": {
+    "$ref": "#/$defs/block"
+   }
+  }
+ },
+ "$defs": {
+  "block": {
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "type",
+      "text"
+     ],
+     "properties": {
+      "type": {
+       "const": "paragraph"
+      },
+      "text": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 8000
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "type",
+      "items"
+     ],
+     "properties": {
+      "type": {
+       "const": "steps"
+      },
+      "items": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 30,
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+       }
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "type",
+      "columns",
+      "rows"
+     ],
+     "properties": {
+      "type": {
+       "const": "compare"
+      },
+      "columns": {
+       "type": "array",
+       "minItems": 2,
+       "maxItems": 5,
+       "items": {
+        "type": "string",
+        "maxLength": 60
+       }
+      },
+      "rows": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 12,
+       "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 5,
+        "items": {
+         "type": "string",
+         "maxLength": 200
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "type",
+      "columns",
+      "rows"
+     ],
+     "properties": {
+      "type": {
+       "const": "table"
+      },
+      "columns": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 8,
+       "items": {
+        "type": "string",
+        "maxLength": 60
+       }
+      },
+      "rows": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 30,
+       "items": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+         "type": "string",
+         "maxLength": 200
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "type",
+      "kind",
+      "xLabels",
+      "series"
+     ],
+     "properties": {
+      "type": {
+       "const": "chart"
+      },
+      "kind": {
+       "enum": [
+        "bar",
+        "line"
+       ]
+      },
+      "title": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      "unit": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 20
+      },
+      "xLabels": {
+       "type": "array",
+       "minItems": 2,
+       "maxItems": 50,
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+       }
+      },
+      "series": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 6,
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "name",
+         "values"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "values": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 50,
+          "items": {
+           "type": "number"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "type",
+      "name"
+     ],
+     "properties": {
+      "type": {
+       "const": "place"
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      "address": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      },
+      "note": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "type",
+      "id",
+      "tool",
+      "args",
+      "summary",
+      "needsApproval"
+     ],
+     "properties": {
+      "type": {
+       "const": "proposal"
+      },
+      "id": {
+       "type": "string",
+       "pattern": "^p[0-9]{1,2}$"
+      },
+      "tool": {
+       "enum": [
+        "calendar.create",
+        "reminder.create",
+        "contact.lookup"
+       ]
+      },
+      "args": {
+       "type": "object"
+      },
+      "summary": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      },
+      "needsApproval": {
+       "const": true
+      }
+     }
+    }
+   ]
+  }
+ }
+}

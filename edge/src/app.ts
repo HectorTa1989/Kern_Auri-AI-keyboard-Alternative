@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import type { AttestationVerifier } from "./attest";
 import type { Config } from "./env";
+import { parseAsk, renderAsk, routeMode } from "./ask";
+import { fallbackBlocks, parseModelOutput, type Block } from "./blocks";
 import { ApiError, errorResponse } from "./errors";
 import { signJwt, verifyJwt, type Claims } from "./jwt";
 import { safeApp, type Logger, type Platform, type Task } from "./log";
@@ -156,6 +158,75 @@ export function createApp(deps: Deps) {
       async cancel() {
         await iterator.return?.();
         await finish(false);
+      },
+    });
+    return new Response(body, { status: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-store", "x-accel-buffering": "no" } });
+  });
+
+
+  app.post("/v1/ask", async (c) => {
+    const started = deps.now();
+    let claims: Claims;
+    let input: ReturnType<typeof parseAsk>;
+    try {
+      claims = await authenticate(c.req.header("authorization"));
+      input = parseAsk(await c.req.json().catch(() => null));
+    } catch (e) {
+      return errorResponse(e instanceof ApiError ? e.code : "bad_request");
+    }
+    const tier = routeMode(input.mode, input.messages);
+    const base = {
+      evt: "ask" as const, tier, platform: input.platform, app: safeApp(input.rawApp),
+      chars: input.messages.reduce((n, m) => n + chars(m.text), 0) + (input.memory ? chars(input.memory) : 0),
+    };
+    if (cfg.killSwitch) { deps.log({ ...base, ok: false, code: "provider", ms: deps.now() - started }); return errorResponse("provider"); }
+    const verdict = await deps.meter.reserve(claims.sub, deps.now(), {
+      dailyTransforms: cfg.freeDailyTransforms, ratePerMinute: cfg.ratePerMinute, dailyTokenBudget: cfg.dailyTokenBudget,
+    });
+    if (!verdict.ok) { deps.log({ ...base, ok: false, code: verdict.code, ms: deps.now() - started }); return errorResponse(verdict.code, verdict.retryAfterSec); }
+
+    const usage = { in: 0, out: 0 };
+    const collect = async (retry: boolean): Promise<string> => {
+      const r = renderAsk(input, tier, retry);
+      let out = "";
+      for await (const ev of deps.provider.stream({ system: r.system, user: r.user, maxOutputTokens: r.maxOutputTokens, tier, signal: c.req.raw.signal })) {
+        if (ev.type === "delta") out += ev.text;
+        else { usage.in += ev.in; usage.out += ev.out; }
+      }
+      return out;
+    };
+    let raw = "";
+    let retried = false;
+    let fallback = false;
+    let blocks: Block[] = [];
+    let invalid = 0;
+    try {
+      raw = await collect(false);
+      let parsed = parseModelOutput(raw, { allowProposals: input.allowTools });
+      if (!parsed.ok) {
+        retried = true;
+        raw = await collect(true);
+        parsed = parseModelOutput(raw, { allowProposals: input.allowTools });
+      }
+      if (parsed.ok) { blocks = parsed.blocks; invalid = parsed.invalid; }
+      else {
+        const fb = fallbackBlocks(raw);
+        if (!fb) throw new ApiError("provider");
+        blocks = fb; fallback = true;
+      }
+    } catch {
+      // Never inspect or log the error: provider errors can echo the request text.
+      await deps.meter.addTokens(claims.sub, deps.now(), usage.in + usage.out);
+      deps.log({ ...base, ok: false, code: "provider", ms: deps.now() - started, retried, tokensIn: usage.in, tokensOut: usage.out });
+      return errorResponse("provider");
+    }
+    await deps.meter.addTokens(claims.sub, deps.now(), usage.in + usage.out);
+    deps.log({ ...base, ok: true, ms: deps.now() - started, blocks: blocks.length, invalid, retried, fallback, tokensIn: usage.in, tokensOut: usage.out });
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        blocks.forEach((block, index) => controller.enqueue(sse({ type: "block", index, block })));
+        controller.enqueue(sse({ type: "done", usage, fallback, invalid }));
+        controller.close();
       },
     });
     return new Response(body, { status: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-store", "x-accel-buffering": "no" } });

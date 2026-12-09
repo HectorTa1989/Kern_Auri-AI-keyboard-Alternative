@@ -1,0 +1,54 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "kern/tools/calendar.create",
+ "title": "calendar.create",
+ "description": "Create a calendar event. Times are ISO 8601 with an explicit UTC offset. With allDay true, start and end are dates (YYYY-MM-DD). Semantic checks (real calendar dates, end after start, offsets within -12:00..+14:00) are in code, not in this schema.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "title",
+  "start"
+ ],
+ "properties": {
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200
+  },
+  "start": {
+   "type": "string",
+   "anyOf": [
+    {
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    {
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    }
+   ]
+  },
+  "end": {
+   "type": "string",
+   "anyOf": [
+    {
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    {
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    }
+   ]
+  },
+  "allDay": {
+   "type": "boolean"
+  },
+  "location": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200
+  },
+  "notes": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 1000
+  }
+ }
+}

@@ -9,6 +9,7 @@ export type Task = "fix" | "rephrase" | "translate" | "continue";
  */
 export type LogEvent =
   | { evt: "session"; platform: Platform; ok: boolean; code?: ErrorCode }
+  | { evt: "ask"; tier: "fast" | "think"; platform: Platform; app: string; ok: boolean; code?: ErrorCode; ms: number; chars: number; blocks?: number; invalid?: number; retried?: boolean; fallback?: boolean; tokensIn?: number; tokensOut?: number }
   | { evt: "transform"; task: Task; platform: Platform; app: string; ok: boolean; code?: ErrorCode; ms: number; chars: number; tokensIn?: number; tokensOut?: number };
 
 export type Logger = (e: LogEvent) => void;

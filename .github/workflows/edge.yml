@@ -1,9 +1,9 @@
 name: edge
 on:
   push:
-    paths: ["edge/**", "spec/prompts/**", "spec/api/**", ".github/workflows/edge.yml"]
+    paths: ["edge/**", "spec/prompts/**", "spec/api/**", "spec/vectors/**", "spec/tools/**", "spec/blocks/**", ".github/workflows/edge.yml"]
   pull_request:
-    paths: ["edge/**", "spec/prompts/**", "spec/api/**", ".github/workflows/edge.yml"]
+    paths: ["edge/**", "spec/prompts/**", "spec/api/**", "spec/vectors/**", "spec/tools/**", "spec/blocks/**", ".github/workflows/edge.yml"]
 jobs:
   test:
     runs-on: ubuntu-latest

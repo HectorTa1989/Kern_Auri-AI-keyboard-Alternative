@@ -47,6 +47,22 @@ describe("no request or response text reaches any log", () => {
     expect(captured.join("\n")).not.toContain(CANARY);
   });
 
+  it("ask: conversation, memory and model output never reach a log", async () => {
+    const { app } = await run([{}, { respond: () => JSON.stringify({ blocks: [{ type: "paragraph", text: `Answer ${CANARY}` }] }) }]);
+    const token = await getToken(app);
+    await (await app.request("/v1/ask", post({ messages: [{ role: "user", text: CANARY }], memory: CANARY, client: { platform: "ios", app: "1.0", locale: "en" } }, token))).text();
+    expect(captured.some((l) => l.includes('"evt":"ask"'))).toBe(true);
+    expect(captured.join("\n")).not.toContain(CANARY);
+  });
+
+  it("ask: a provider error and a model that rambles without JSON also stay out of the log", async () => {
+    const failing = await run([{}, { respond: () => "abcdefghij", failAfter: 1, failWith: new Error(`upstream said: ${CANARY}`) }]);
+    await failing.app.request("/v1/ask", post({ messages: [{ role: "user", text: "hi" }], client: { platform: "ios", app: "1.0", locale: "en" } }, await getToken(failing.app)));
+    const rambling = await run([{}, { respond: () => `I will not use JSON ${CANARY}` }]);
+    await (await rambling.app.request("/v1/ask", post({ messages: [{ role: "user", text: "hi" }], client: { platform: "ios", app: "1.0", locale: "en" } }, await getToken(rambling.app)))).text();
+    expect(captured.join("\n")).not.toContain(CANARY);
+  });
+
   it("a hostile app version string is sanitised before it is logged", async () => {
     const { app } = await run([{}, {}]);
     const token = await getToken(app);
@@ -60,7 +76,7 @@ describe("no request or response text reaches any log", () => {
     const { app } = await run([{}, {}]);
     const token = await getToken(app);
     await (await app.request("/v1/transform", post(transformBody(), token))).text();
-    const allowed = new Set(["evt", "task", "platform", "app", "ok", "code", "ms", "chars", "tokensIn", "tokensOut"]);
+    const allowed = new Set(["evt", "task", "tier", "platform", "app", "ok", "code", "ms", "chars", "blocks", "invalid", "retried", "fallback", "tokensIn", "tokensOut"]);
     for (const line of captured) for (const k of Object.keys(JSON.parse(line) as LogEvent)) expect(allowed.has(k)).toBe(true);
   });
 });

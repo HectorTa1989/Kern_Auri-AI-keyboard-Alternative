@@ -32,6 +32,8 @@ unless stated. Sources I could only reach through search results are marked (sea
 | OpenAPI 3.0.3 contract is valid | `openapi-spec-validator`, run locally | CI runs it |
 | npm resolved `hono 5.0.0`, `vitest 5.1.2`, `typescript 7.0.2`, `yaml 2.9.1` on 2026-12-09 | `npm install --save-exact`, lockfile committed, 0 audit findings reported | Newer than my own knowledge; skim changelogs |
 
+| Ask gateway, block normaliser and tool validator behave as specified | 166 vitest tests under Node 22, `tsc --noEmit`, 45 tool and 33 block vectors; Python `jsonschema` independently agrees on the schemas; 8 deliberate mutations caught | Never run on the Workers runtime, never against a real model |
+
 ## Unverified (written from memory; check before relying on them)
 
 | What | Where it is used | How it will show up |
@@ -57,3 +59,5 @@ unless stated. Sources I could only reach through search results are marked (sea
 | Play Integrity and App Attest verification flows as outlined in `docs/gateway-setup.md` | Future `AttestationVerifier` implementations | Read Google's and Apple's current docs first |
 | The gateway runs unchanged on the Cloudflare Workers runtime; `wrangler.toml` and `compatibility_date` are valid | `edge/` | `wrangler dev` |
 | Streaming `ReadableStream` `pull` semantics behave the same on Workers as under Node | `src/app.ts` | Run it on Workers and disconnect a client mid-stream |
+| A real model returns the block JSON reliably enough that the one retry and the plain-text fallback are rarely needed | `/v1/ask` | Run the prompt against the chosen provider and count retries and fallbacks |
+| Real UTC offsets range from -12:00 to +14:00 (the validator's bounds) | `src/tools.ts` | Check the IANA tz database if a country changes its offset |

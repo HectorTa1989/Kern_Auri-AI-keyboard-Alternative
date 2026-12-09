@@ -30,3 +30,7 @@ jobs:
         run: |
           pip install openapi-spec-validator pyyaml
           python3 scripts/validate-openapi.py
+      - name: Tool and block vectors agree with their JSON Schemas (independent implementation)
+        run: |
+          pip install jsonschema
+          python3 scripts/crosscheck-schemas.py
