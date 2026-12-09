@@ -18,3 +18,11 @@ jobs:
         run: node scripts/check-contrast.mjs
       - name: All spec JSON parses
         run: python3 scripts/validate-json.py
+      - name: Layouts and keyboard-type map are valid (and the validator rejects bad ones)
+        run: node scripts/test-layouts.mjs
+      - name: Generated Layouts.kt, Layouts.swift and test vectors are up to date
+        run: node scripts/generate-code.mjs --check
+      - name: Frozen redline vectors still match the Node reference implementation
+        run: |
+          node scripts/gen-redline-vectors.mjs > /dev/null
+          git diff --exit-code spec/vectors

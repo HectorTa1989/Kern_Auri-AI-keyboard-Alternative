@@ -1,0 +1,461 @@
+{
+ "description": "Shift state machine vectors. See spec/redline/shift-state.md. uppercase lists one result per letter event, in order.",
+ "cases": [
+  {
+   "name": "plain lowercase",
+   "events": [
+    {
+     "e": "letter"
+    },
+    {
+     "e": "letter"
+    }
+   ],
+   "uppercase": [
+    false,
+    false
+   ],
+   "mode": "lower"
+  },
+  {
+   "name": "shift once then letters",
+   "events": [
+    {
+     "e": "shiftTap",
+     "t": 0
+    },
+    {
+     "e": "letter"
+    },
+    {
+     "e": "letter"
+    }
+   ],
+   "uppercase": [
+    true,
+    false
+   ],
+   "mode": "lower"
+  },
+  {
+   "name": "shift tapped twice slowly cancels",
+   "events": [
+    {
+     "e": "shiftTap",
+     "t": 0
+    },
+    {
+     "e": "shiftTap",
+     "t": 1000
+    },
+    {
+     "e": "letter"
+    }
+   ],
+   "uppercase": [
+    false
+   ],
+   "mode": "lower"
+  },
+  {
+   "name": "double tap makes caps lock",
+   "events": [
+    {
+     "e": "shiftTap",
+     "t": 0
+    },
+    {
+     "e": "shiftTap",
+     "t": 200
+    },
+    {
+     "e": "letter"
+    },
+    {
+     "e": "letter"
+    },
+    {
+     "e": "letter"
+    }
+   ],
+   "uppercase": [
+    true,
+    true,
+    true
+   ],
+   "mode": "caps"
+  },
+  {
+   "name": "a single tap exits caps lock",
+   "events": [
+    {
+     "e": "shiftTap",
+     "t": 0
+    },
+    {
+     "e": "shiftTap",
+     "t": 200
+    },
+    {
+     "e": "letter"
+    },
+    {
+     "e": "shiftTap",
+     "t": 5000
+    },
+    {
+     "e": "letter"
+    }
+   ],
+   "uppercase": [
+    true,
+    false
+   ],
+   "mode": "lower"
+  },
+  {
+   "name": "300 ms is inside the double tap window",
+   "events": [
+    {
+     "e": "shiftTap",
+     "t": 0
+    },
+    {
+     "e": "shiftTap",
+     "t": 300
+    },
+    {
+     "e": "letter"
+    }
+   ],
+   "uppercase": [
+    true
+   ],
+   "mode": "caps"
+  },
+  {
+   "name": "301 ms is outside the double tap window",
+   "events": [
+    {
+     "e": "shiftTap",
+     "t": 0
+    },
+    {
+     "e": "shiftTap",
+     "t": 301
+    },
+    {
+     "e": "letter"
+    }
+   ],
+   "uppercase": [
+    false
+   ],
+   "mode": "lower"
+  },
+  {
+   "name": "triple tap ends lower",
+   "events": [
+    {
+     "e": "shiftTap",
+     "t": 0
+    },
+    {
+     "e": "shiftTap",
+     "t": 100
+    },
+    {
+     "e": "shiftTap",
+     "t": 200
+    },
+    {
+     "e": "letter"
+    }
+   ],
+   "uppercase": [
+    false
+   ],
+   "mode": "lower"
+  },
+  {
+   "name": "auto cap at sentence start",
+   "events": [
+    {
+     "e": "autoCap",
+     "v": true
+    },
+    {
+     "e": "letter"
+    },
+    {
+     "e": "letter"
+    }
+   ],
+   "uppercase": [
+    true,
+    false
+   ],
+   "mode": "lower"
+  },
+  {
+   "name": "auto cap withdrawn before typing",
+   "events": [
+    {
+     "e": "autoCap",
+     "v": true
+    },
+    {
+     "e": "autoCap",
+     "v": false
+    },
+    {
+     "e": "letter"
+    }
+   ],
+   "uppercase": [
+    false
+   ],
+   "mode": "lower"
+  },
+  {
+   "name": "manual shift survives autoCap false",
+   "events": [
+    {
+     "e": "shiftTap",
+     "t": 0
+    },
+    {
+     "e": "autoCap",
+     "v": false
+    },
+    {
+     "e": "letter"
+    }
+   ],
+   "uppercase": [
+    true
+   ],
+   "mode": "lower"
+  },
+  {
+   "name": "tapping shift cancels auto shift",
+   "events": [
+    {
+     "e": "autoCap",
+     "v": true
+    },
+    {
+     "e": "shiftTap",
+     "t": 0
+    },
+    {
+     "e": "letter"
+    }
+   ],
+   "uppercase": [
+    false
+   ],
+   "mode": "lower"
+  },
+  {
+   "name": "auto cap does not disturb caps lock",
+   "events": [
+    {
+     "e": "shiftTap",
+     "t": 0
+    },
+    {
+     "e": "shiftTap",
+     "t": 100
+    },
+    {
+     "e": "autoCap",
+     "v": false
+    },
+    {
+     "e": "autoCap",
+     "v": true
+    },
+    {
+     "e": "letter"
+    }
+   ],
+   "uppercase": [
+    true
+   ],
+   "mode": "caps"
+  },
+  {
+   "name": "other keys do not consume shift",
+   "events": [
+    {
+     "e": "shiftTap",
+     "t": 0
+    },
+    {
+     "e": "other"
+    },
+    {
+     "e": "letter"
+    }
+   ],
+   "uppercase": [
+    true
+   ],
+   "mode": "lower"
+  },
+  {
+   "name": "reset clears everything",
+   "events": [
+    {
+     "e": "shiftTap",
+     "t": 0
+    },
+    {
+     "e": "shiftTap",
+     "t": 100
+    },
+    {
+     "e": "reset"
+    },
+    {
+     "e": "letter"
+    }
+   ],
+   "uppercase": [
+    false
+   ],
+   "mode": "lower"
+  },
+  {
+   "name": "consumed auto shift ignores later autoCap false",
+   "events": [
+    {
+     "e": "autoCap",
+     "v": true
+    },
+    {
+     "e": "letter"
+    },
+    {
+     "e": "autoCap",
+     "v": false
+    },
+    {
+     "e": "letter"
+    }
+   ],
+   "uppercase": [
+    true,
+    false
+   ],
+   "mode": "lower"
+  },
+  {
+   "name": "auto cap can re-arm after a letter",
+   "events": [
+    {
+     "e": "autoCap",
+     "v": true
+    },
+    {
+     "e": "letter"
+    },
+    {
+     "e": "autoCap",
+     "v": true
+    },
+    {
+     "e": "letter"
+    }
+   ],
+   "uppercase": [
+    true,
+    true
+   ],
+   "mode": "lower"
+  },
+  {
+   "name": "caps lock persists across other keys",
+   "events": [
+    {
+     "e": "shiftTap",
+     "t": 0
+    },
+    {
+     "e": "shiftTap",
+     "t": 50
+    },
+    {
+     "e": "other"
+    },
+    {
+     "e": "letter"
+    },
+    {
+     "e": "other"
+    },
+    {
+     "e": "letter"
+    }
+   ],
+   "uppercase": [
+    true,
+    true
+   ],
+   "mode": "caps"
+  },
+  {
+   "name": "only the previous tap counts for double tap",
+   "events": [
+    {
+     "e": "shiftTap",
+     "t": 0
+    },
+    {
+     "e": "shiftTap",
+     "t": 1000
+    },
+    {
+     "e": "shiftTap",
+     "t": 1200
+    },
+    {
+     "e": "letter"
+    }
+   ],
+   "uppercase": [
+    true
+   ],
+   "mode": "caps"
+  },
+  {
+   "name": "no events",
+   "events": [],
+   "uppercase": [],
+   "mode": "lower"
+  },
+  {
+   "name": "ends in shift",
+   "events": [
+    {
+     "e": "shiftTap",
+     "t": 0
+    }
+   ],
+   "uppercase": [],
+   "mode": "shift"
+  },
+  {
+   "name": "auto shift pending",
+   "events": [
+    {
+     "e": "autoCap",
+     "v": true
+    }
+   ],
+   "uppercase": [],
+   "mode": "shift"
+  }
+ ]
+}

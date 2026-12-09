@@ -4,7 +4,7 @@ A keyboard with an assistant inside it. Native Kotlin on Android, native Swift o
 `docs/kern-building-plan.md`; the standing rules for AI-assisted work are in `CLAUDE.md`; the per-phase
 prompts are in `docs/prompts/`.
 
-**Status: Phase 0 (spikes and scaffolding).** Nothing here is a product yet. The Android keyboard types
+**Status: Phase 0 (spikes and scaffolding), plus the device-free parts of Phase 1 and the redline engine. See `docs/phase-1-progress.md`.** Nothing here is a product yet. The Android keyboard types
 "a" and backspace. The iOS keyboard types "a", space and backspace and tests the microphone handoff.
 Both exist to measure things on real phones.
 
@@ -13,7 +13,7 @@ Both exist to measure things on real phones.
 | Part | State |
 |------|-------|
 | Design tokens (`spec/`) and both generated files | Generated and checked in CI. The generator, schema validation and contrast checker were run |
-| Pure Kotlin in `android/core` (latency recorder, suggestion harness) | Compiled with kotlinc 2.3.10 and the 12 unit tests pass. Gradle was not run |
+| Pure Kotlin in `android/core` (latency recorder, suggestion harness, layouts, shift state, redline engine) | Compiled with kotlinc 2.3.10 and 26 tests pass, including shared vectors cross-checked against a Node reference. Gradle was not run |
 | Android Gradle project, IME, app, S3 and S5 screens | **Written, never compiled.** No Android SDK in the authoring environment. The `android` workflow is the first real build |
 | Swift packages `KernCore` and `KernUI` | **Written, never compiled.** No Swift toolchain in the authoring environment. The `ios` workflow's Linux job is the first real test run |
 | iOS app, keyboard extension, XcodeGen spec, fastlane | **Written, never compiled.** No Mac. First run is spike S6 |
@@ -34,6 +34,9 @@ Both exist to measure things on real phones.
 node scripts/generate-tokens.mjs
 node scripts/generate-tokens.mjs --check
 node scripts/check-contrast.mjs
+node scripts/generate-code.mjs          # Layouts.kt, Layouts.swift, Kotlin test vectors (add --check in CI)
+node scripts/test-layouts.mjs
+node scripts/gen-redline-vectors.mjs    # re-freezes the redline vectors from the Node reference
 
 # Android, from the android folder (needs JDK 17 or newer and the Android SDK; Android Studio brings both)
 .\gradlew.bat :core:testDebugUnitTest :app:assembleDebug

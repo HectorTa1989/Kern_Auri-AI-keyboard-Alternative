@@ -1,0 +1,462 @@
+{
+ "description": "Diff and hunk vectors. See spec/redline/README.md sections 3 to 6. Expected values come from scripts/redline-reference.mjs and were reviewed by hand. Every case also satisfies the apply invariants.",
+ "cases": [
+  {
+   "name": "identical",
+   "original": "Hello world",
+   "revised": "Hello world",
+   "hunks": [],
+   "heavy": false
+  },
+  {
+   "name": "capitalise a lone i",
+   "original": "hey sara, i wanted to follow up",
+   "revised": "hey sara, I wanted to follow up",
+   "hunks": [
+    {
+     "at": 5,
+     "delCount": 1,
+     "del": "i",
+     "ins": "I"
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "duplicate word removed",
+   "original": "on the the proposal",
+   "revised": "on the proposal",
+   "hunks": [
+    {
+     "at": 4,
+     "delCount": 2,
+     "del": "the ",
+     "ins": ""
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "word appended",
+   "original": "I wanted to follow up",
+   "revised": "I wanted to follow up now",
+   "hunks": [
+    {
+     "at": 9,
+     "delCount": 0,
+     "del": "",
+     "ins": " now"
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "word removed at the start",
+   "original": "well I wanted",
+   "revised": "I wanted",
+   "hunks": [
+    {
+     "at": 0,
+     "delCount": 2,
+     "del": "well ",
+     "ins": ""
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "transposed letters",
+   "original": "teh meeting",
+   "revised": "the meeting",
+   "hunks": [
+    {
+     "at": 0,
+     "delCount": 1,
+     "del": "teh",
+     "ins": "the"
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "punctuation added",
+   "original": "Thanks",
+   "revised": "Thanks!",
+   "hunks": [
+    {
+     "at": 1,
+     "delCount": 0,
+     "del": "",
+     "ins": "!"
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "word replaced",
+   "original": "send the file today",
+   "revised": "send the document today",
+   "hunks": [
+    {
+     "at": 4,
+     "delCount": 1,
+     "del": "file",
+     "ins": "document"
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "three separate fixes",
+   "original": "i think teh plan is god",
+   "revised": "I think the plan is good",
+   "hunks": [
+    {
+     "at": 0,
+     "delCount": 1,
+     "del": "i",
+     "ins": "I"
+    },
+    {
+     "at": 4,
+     "delCount": 1,
+     "del": "teh",
+     "ins": "the"
+    },
+    {
+     "at": 10,
+     "delCount": 1,
+     "del": "god",
+     "ins": "good"
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "adjacent changes merge across one space",
+   "original": "very bad idea",
+   "revised": "really good idea",
+   "hunks": [
+    {
+     "at": 0,
+     "delCount": 3,
+     "del": "very bad",
+     "ins": "really good"
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "full rewrite is heavy",
+   "original": "Can you send me the file",
+   "revised": "Please forward the document when ready",
+   "hunks": [
+    {
+     "at": 0,
+     "delCount": 11,
+     "del": "Can you send me the file",
+     "ins": "Please forward the document when ready"
+    }
+   ],
+   "heavy": true
+  },
+  {
+   "name": "empty original",
+   "original": "",
+   "revised": "Hello",
+   "hunks": [
+    {
+     "at": 0,
+     "delCount": 0,
+     "del": "",
+     "ins": "Hello"
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "empty revised",
+   "original": "Hello",
+   "revised": "",
+   "hunks": [
+    {
+     "at": 0,
+     "delCount": 1,
+     "del": "Hello",
+     "ins": ""
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "both empty",
+   "original": "",
+   "revised": "",
+   "hunks": [],
+   "heavy": false
+  },
+  {
+   "name": "double space to single",
+   "original": "a  b",
+   "revised": "a b",
+   "hunks": [
+    {
+     "at": 1,
+     "delCount": 1,
+     "del": "  ",
+     "ins": " "
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "trailing newline added",
+   "original": "line one",
+   "revised": "line one\n",
+   "hunks": [
+    {
+     "at": 3,
+     "delCount": 0,
+     "del": "",
+     "ins": "\n"
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "Han replacement",
+   "original": "我喜欢苹果",
+   "revised": "我喜欢香蕉",
+   "hunks": [
+    {
+     "at": 3,
+     "delCount": 2,
+     "del": "苹果",
+     "ins": "香蕉"
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "kana sentence single character",
+   "original": "私は学生です",
+   "revised": "私は先生です",
+   "hunks": [
+    {
+     "at": 2,
+     "delCount": 1,
+     "del": "学",
+     "ins": "先"
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "emoji appended",
+   "original": "great job",
+   "revised": "great job 👍",
+   "hunks": [
+    {
+     "at": 3,
+     "delCount": 0,
+     "del": "",
+     "ins": " 👍"
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "ZWJ emoji replaced",
+   "original": "family 👨‍👩‍👧 time",
+   "revised": "family 👪 time",
+   "hunks": [
+    {
+     "at": 2,
+     "delCount": 1,
+     "del": "👨‍👩‍👧",
+     "ins": "👪"
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "NFD and NFC are identical after normalising",
+   "original": "xin chào",
+   "revised": "xin chào",
+   "hunks": [],
+   "heavy": false
+  },
+  {
+   "name": "Vietnamese accents restored",
+   "original": "toi la nguoi Viet Nam",
+   "revised": "tôi là người Việt Nam",
+   "hunks": [
+    {
+     "at": 0,
+     "delCount": 7,
+     "del": "toi la nguoi Viet",
+     "ins": "tôi là người Việt"
+    }
+   ],
+   "heavy": true
+  },
+  {
+   "name": "Arabic word replaced",
+   "original": "مرحبا بالعالم",
+   "revised": "مرحبا بكم",
+   "hunks": [
+    {
+     "at": 2,
+     "delCount": 1,
+     "del": "بالعالم",
+     "ins": "بكم"
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "apostrophe restored",
+   "original": "dont stop",
+   "revised": "don't stop",
+   "hunks": [
+    {
+     "at": 0,
+     "delCount": 1,
+     "del": "dont",
+     "ins": "don't"
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "hyphen joins words",
+   "original": "e mail me",
+   "revised": "e-mail me",
+   "hunks": [
+    {
+     "at": 0,
+     "delCount": 3,
+     "del": "e mail",
+     "ins": "e-mail"
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "swapped words",
+   "original": "red blue",
+   "revised": "blue red",
+   "hunks": [
+    {
+     "at": 0,
+     "delCount": 2,
+     "del": "red ",
+     "ins": ""
+    },
+    {
+     "at": 3,
+     "delCount": 0,
+     "del": "",
+     "ins": " red"
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "word inserted in the middle",
+   "original": "a c",
+   "revised": "a b c",
+   "hunks": [
+    {
+     "at": 2,
+     "delCount": 0,
+     "del": "",
+     "ins": "b "
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "two edits in one sentence",
+   "original": "We are happy to announce that the new office will open in March",
+   "revised": "We are excited to announce that the new office will open in April",
+   "hunks": [
+    {
+     "at": 4,
+     "delCount": 1,
+     "del": "happy",
+     "ins": "excited"
+    },
+    {
+     "at": 24,
+     "delCount": 1,
+     "del": "March",
+     "ins": "April"
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "case change only",
+   "original": "hello",
+   "revised": "Hello",
+   "hunks": [
+    {
+     "at": 0,
+     "delCount": 1,
+     "del": "hello",
+     "ins": "Hello"
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "number changed",
+   "original": "meet at 5pm",
+   "revised": "meet at 6pm",
+   "hunks": [
+    {
+     "at": 4,
+     "delCount": 1,
+     "del": "5pm",
+     "ins": "6pm"
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "sentence appended",
+   "original": "Thanks for your help.",
+   "revised": "Thanks for your help. Let me know if you need anything.",
+   "hunks": [
+    {
+     "at": 8,
+     "delCount": 0,
+     "del": "",
+     "ins": " Let me know if you need anything."
+    }
+   ],
+   "heavy": false
+  },
+  {
+   "name": "straight to curly quotes",
+   "original": "He said \"hi\"",
+   "revised": "He said “hi”",
+   "hunks": [
+    {
+     "at": 4,
+     "delCount": 1,
+     "del": "\"",
+     "ins": "“"
+    },
+    {
+     "at": 6,
+     "delCount": 1,
+     "del": "\"",
+     "ins": "”"
+    }
+   ],
+   "heavy": false
+  }
+ ]
+}

@@ -1,0 +1,211 @@
+{
+ "description": "Tokenizer vectors. See spec/redline/README.md section 2. Expected values come from scripts/redline-reference.mjs and were reviewed by hand.",
+ "cases": [
+  {
+   "name": "two words",
+   "text": "hello world",
+   "tokens": [
+    "hello",
+    " ",
+    "world"
+   ]
+  },
+  {
+   "name": "contraction",
+   "text": "don't stop",
+   "tokens": [
+    "don't",
+    " ",
+    "stop"
+   ]
+  },
+  {
+   "name": "hyphenated word",
+   "text": "e-mail me",
+   "tokens": [
+    "e-mail",
+    " ",
+    "me"
+   ]
+  },
+  {
+   "name": "spaced hyphen is not a joiner",
+   "text": "well - done",
+   "tokens": [
+    "well",
+    " ",
+    "-",
+    " ",
+    "done"
+   ]
+  },
+  {
+   "name": "trailing full stop",
+   "text": "end.",
+   "tokens": [
+    "end",
+    "."
+   ]
+  },
+  {
+   "name": "comma between letters",
+   "text": "a,b",
+   "tokens": [
+    "a",
+    ",",
+    "b"
+   ]
+  },
+  {
+   "name": "space runs merge",
+   "text": "two  spaces",
+   "tokens": [
+    "two",
+    "  ",
+    "spaces"
+   ]
+  },
+  {
+   "name": "tab and newline",
+   "text": "tab\tnew\nline",
+   "tokens": [
+    "tab",
+    "\t",
+    "new",
+    "\n",
+    "line"
+   ]
+  },
+  {
+   "name": "digits and a decimal point",
+   "text": "x2 3.5",
+   "tokens": [
+    "x2",
+    " ",
+    "3",
+    ".",
+    "5"
+   ]
+  },
+  {
+   "name": "Han characters are single tokens",
+   "text": "日本語",
+   "tokens": [
+    "日",
+    "本",
+    "語"
+   ]
+  },
+  {
+   "name": "kana are single tokens",
+   "text": "ひらがなカタカナ",
+   "tokens": [
+    "ひ",
+    "ら",
+    "が",
+    "な",
+    "カ",
+    "タ",
+    "カ",
+    "ナ"
+   ]
+  },
+  {
+   "name": "Hangul syllables form a word",
+   "text": "한국어",
+   "tokens": [
+    "한국어"
+   ]
+  },
+  {
+   "name": "decomposed Vietnamese is normalised first",
+   "text": "xin chào",
+   "tokens": [
+    "xin",
+    " ",
+    "chào"
+   ]
+  },
+  {
+   "name": "emoji after a word",
+   "text": "hi 😀!",
+   "tokens": [
+    "hi",
+    " ",
+    "😀",
+    "!"
+   ]
+  },
+  {
+   "name": "ZWJ family is one token",
+   "text": "👨‍👩‍👧",
+   "tokens": [
+    "👨‍👩‍👧"
+   ]
+  },
+  {
+   "name": "Arabic words",
+   "text": "مرحبا بك",
+   "tokens": [
+    "مرحبا",
+    " ",
+    "بك"
+   ]
+  },
+  {
+   "name": "quotes at the edges are not joiners",
+   "text": "'quoted'",
+   "tokens": [
+    "'",
+    "quoted",
+    "'"
+   ]
+  },
+  {
+   "name": "curly apostrophe joins",
+   "text": "don’t",
+   "tokens": [
+    "don’t"
+   ]
+  },
+  {
+   "name": "empty string",
+   "text": "",
+   "tokens": []
+  },
+  {
+   "name": "repeated punctuation",
+   "text": "...",
+   "tokens": [
+    ".",
+    ".",
+    "."
+   ]
+  },
+  {
+   "name": "no-break space is a space",
+   "text": "a b",
+   "tokens": [
+    "a",
+    " ",
+    "b"
+   ]
+  },
+  {
+   "name": "chained hyphens",
+   "text": "co-op-erate",
+   "tokens": [
+    "co-op-erate"
+   ]
+  },
+  {
+   "name": "latin then Han",
+   "text": "abc日本",
+   "tokens": [
+    "abc",
+    "日",
+    "本"
+   ]
+  }
+ ]
+}

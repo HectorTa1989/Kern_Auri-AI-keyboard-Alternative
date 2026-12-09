@@ -1,0 +1,446 @@
+{
+ "description": "Validator vectors for scripts/lib/layout-validate.mjs. valid=false means at least one error is reported.",
+ "cases": [
+  {
+   "name": "minimal valid text layout",
+   "layout": {
+    "id": "t",
+    "kind": "text",
+    "width": 10,
+    "layers": {
+     "letters": [
+      {
+       "inset": 0,
+       "keys": [
+        {
+         "type": "char",
+         "c": "a"
+        },
+        {
+         "type": "backspace"
+        },
+        {
+         "type": "space",
+         "width": 4
+        },
+        {
+         "type": "returnKey",
+         "width": 2
+        },
+        {
+         "type": "nextKeyboard"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "row too wide",
+   "layout": {
+    "id": "t",
+    "kind": "text",
+    "width": 10,
+    "layers": {
+     "letters": [
+      {
+       "inset": 0,
+       "keys": [
+        {
+         "type": "char",
+         "c": "a"
+        },
+        {
+         "type": "backspace"
+        },
+        {
+         "type": "space",
+         "width": 4
+        },
+        {
+         "type": "returnKey",
+         "width": 2
+        },
+        {
+         "type": "nextKeyboard"
+        },
+        {
+         "type": "char",
+         "c": "b",
+         "width": 9
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "duplicate char in a layer",
+   "layout": {
+    "id": "t",
+    "kind": "text",
+    "width": 10,
+    "layers": {
+     "letters": [
+      {
+       "inset": 0,
+       "keys": [
+        {
+         "type": "char",
+         "c": "a"
+        },
+        {
+         "type": "backspace"
+        },
+        {
+         "type": "space",
+         "width": 4
+        },
+        {
+         "type": "returnKey",
+         "width": 2
+        },
+        {
+         "type": "nextKeyboard"
+        },
+        {
+         "type": "char",
+         "c": "a"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "missing backspace",
+   "layout": {
+    "id": "t",
+    "kind": "text",
+    "width": 10,
+    "layers": {
+     "letters": [
+      {
+       "inset": 0,
+       "keys": [
+        {
+         "type": "char",
+         "c": "a"
+        },
+        {
+         "type": "space",
+         "width": 4
+        },
+        {
+         "type": "returnKey",
+         "width": 2
+        },
+        {
+         "type": "nextKeyboard"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "missing space in a text layout",
+   "layout": {
+    "id": "t",
+    "kind": "text",
+    "width": 10,
+    "layers": {
+     "letters": [
+      {
+       "inset": 0,
+       "keys": [
+        {
+         "type": "char",
+         "c": "a"
+        },
+        {
+         "type": "backspace"
+        },
+        {
+         "type": "returnKey",
+         "width": 2
+        },
+        {
+         "type": "nextKeyboard"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "layer key to a missing layer",
+   "layout": {
+    "id": "t",
+    "kind": "text",
+    "width": 10,
+    "layers": {
+     "letters": [
+      {
+       "inset": 0,
+       "keys": [
+        {
+         "type": "char",
+         "c": "a"
+        },
+        {
+         "type": "backspace"
+        },
+        {
+         "type": "space",
+         "width": 4
+        },
+        {
+         "type": "returnKey",
+         "width": 2
+        },
+        {
+         "type": "nextKeyboard"
+        },
+        {
+         "type": "layer",
+         "to": "nope",
+         "label": "x"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "unknown key type",
+   "layout": {
+    "id": "t",
+    "kind": "text",
+    "width": 10,
+    "layers": {
+     "letters": [
+      {
+       "inset": 0,
+       "keys": [
+        {
+         "type": "char",
+         "c": "a"
+        },
+        {
+         "type": "backspace"
+        },
+        {
+         "type": "space",
+         "width": 4
+        },
+        {
+         "type": "returnKey",
+         "width": 2
+        },
+        {
+         "type": "nextKeyboard"
+        },
+        {
+         "type": "emoji"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "zero width key",
+   "layout": {
+    "id": "t",
+    "kind": "text",
+    "width": 10,
+    "layers": {
+     "letters": [
+      {
+       "inset": 0,
+       "keys": [
+        {
+         "type": "char",
+         "c": "a"
+        },
+        {
+         "type": "backspace"
+        },
+        {
+         "type": "space",
+         "width": 4
+        },
+        {
+         "type": "returnKey",
+         "width": 2
+        },
+        {
+         "type": "nextKeyboard"
+        },
+        {
+         "type": "char",
+         "c": "z",
+         "width": 0
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "empty layer",
+   "layout": {
+    "id": "t",
+    "kind": "text",
+    "width": 10,
+    "layers": {
+     "letters": [
+      {
+       "inset": 0,
+       "keys": [
+        {
+         "type": "char",
+         "c": "a"
+        },
+        {
+         "type": "backspace"
+        },
+        {
+         "type": "space",
+         "width": 4
+        },
+        {
+         "type": "returnKey",
+         "width": 2
+        },
+        {
+         "type": "nextKeyboard"
+        }
+       ]
+      }
+     ],
+     "x": []
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "pad layout needs only a backspace",
+   "layout": {
+    "id": "p",
+    "kind": "pad",
+    "width": 3,
+    "layers": {
+     "pad": [
+      {
+       "inset": 0,
+       "keys": [
+        {
+         "type": "char",
+         "c": "1"
+        },
+        {
+         "type": "char",
+         "c": "2"
+        },
+        {
+         "type": "backspace"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "unknown kind",
+   "layout": {
+    "id": "t",
+    "kind": "weird",
+    "width": 10,
+    "layers": {
+     "letters": [
+      {
+       "inset": 0,
+       "keys": [
+        {
+         "type": "char",
+         "c": "a"
+        },
+        {
+         "type": "backspace"
+        },
+        {
+         "type": "space",
+         "width": 4
+        },
+        {
+         "type": "returnKey",
+         "width": 2
+        },
+        {
+         "type": "nextKeyboard"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "inset counts toward width",
+   "layout": {
+    "id": "t",
+    "kind": "text",
+    "width": 10,
+    "layers": {
+     "letters": [
+      {
+       "inset": 3,
+       "keys": [
+        {
+         "type": "char",
+         "c": "a"
+        },
+        {
+         "type": "backspace"
+        },
+        {
+         "type": "space",
+         "width": 4
+        },
+        {
+         "type": "returnKey",
+         "width": 2
+        },
+        {
+         "type": "nextKeyboard"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "valid": false
+  }
+ ]
+}

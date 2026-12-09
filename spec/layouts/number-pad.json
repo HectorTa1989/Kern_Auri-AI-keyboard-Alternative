@@ -1,0 +1,78 @@
+{
+ "id": "number-pad",
+ "locale": "und",
+ "kind": "pad",
+ "width": 3,
+ "layers": {
+  "pad": [
+   {
+    "inset": 0,
+    "keys": [
+     {
+      "type": "char",
+      "c": "1"
+     },
+     {
+      "type": "char",
+      "c": "2"
+     },
+     {
+      "type": "char",
+      "c": "3"
+     }
+    ]
+   },
+   {
+    "inset": 0,
+    "keys": [
+     {
+      "type": "char",
+      "c": "4"
+     },
+     {
+      "type": "char",
+      "c": "5"
+     },
+     {
+      "type": "char",
+      "c": "6"
+     }
+    ]
+   },
+   {
+    "inset": 0,
+    "keys": [
+     {
+      "type": "char",
+      "c": "7"
+     },
+     {
+      "type": "char",
+      "c": "8"
+     },
+     {
+      "type": "char",
+      "c": "9"
+     }
+    ]
+   },
+   {
+    "inset": 0,
+    "keys": [
+     {
+      "type": "spacer",
+      "width": 1
+     },
+     {
+      "type": "char",
+      "c": "0"
+     },
+     {
+      "type": "backspace",
+      "width": 1
+     }
+    ]
+   }
+  ]
+ }
+}

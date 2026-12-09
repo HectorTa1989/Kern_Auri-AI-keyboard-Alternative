@@ -1,0 +1,26 @@
+{
+ "description": "Maps the host field's keyboard type to a layout and layer ('layoutId/layerId'). Email and URL fields use the letters layer for now; dedicated layers with @ and .com keys come in Phase 1.x. Number, decimal and phone types must map to pad layouts (App Review guideline 4.4.1 as quoted by developers; verify the current text).",
+ "ios": {
+  "default": "en-qwerty/letters",
+  "asciiCapable": "en-qwerty/letters",
+  "numbersAndPunctuation": "en-qwerty/numbers",
+  "URL": "en-qwerty/letters",
+  "numberPad": "number-pad/pad",
+  "phonePad": "phone-pad/pad",
+  "namePhonePad": "en-qwerty/letters",
+  "emailAddress": "en-qwerty/letters",
+  "decimalPad": "decimal-pad/pad",
+  "twitter": "en-qwerty/letters",
+  "webSearch": "en-qwerty/letters",
+  "asciiCapableNumberPad": "number-pad/pad"
+ },
+ "android": {
+  "text": "en-qwerty/letters",
+  "textEmailAddress": "en-qwerty/letters",
+  "textUri": "en-qwerty/letters",
+  "number": "number-pad/pad",
+  "numberDecimal": "decimal-pad/pad",
+  "phone": "phone-pad/pad",
+  "datetime": "en-qwerty/numbers"
+ }
+}

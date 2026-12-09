@@ -25,6 +25,9 @@ unless stated. Sources I could only reach through search results are marked (sea
 | ML Kit GenAI is limited to named devices and inference only in the top foreground app | Google ML Kit GenAI docs (search, earlier session) | S4 deferred |
 | Auri's feature list, platforms, pricing | App Store listing, stored copy dated 2026-11-06 | Developer claims |
 
+| Redline engine: Kotlin (JDK 21) and the Node 22 reference (`Intl.Segmenter`) agree on 23 tokenizer vectors, 32 diff vectors and 22 shift vectors; invariants hold on 500 random edits | `scripts/redline-reference.mjs`, `scripts/gen-redline-vectors.mjs`, Kotlin tests run locally | Two mutations (tie-break, double-tap window) are caught by the vectors |
+| Layout validator rejects bad layouts and accepts the real ones | `scripts/test-layouts.mjs`, run locally | CI runs it |
+
 ## Unverified (written from memory; check before relying on them)
 
 | What | Where it is used | How it will show up |
@@ -43,3 +46,7 @@ unless stated. Sources I could only reach through search results are marked (sea
 | `swift-actions/setup-swift@v2` accepts `6.0`; `macos-latest` has a suitable Xcode | `ios.yml` | Workflow error |
 | Guideline 4.4.1's exact current wording, including number and decimal keyboard types | `docs/spikes/S8-*.md` | Read it on developer.apple.com |
 | Word-list and keyboard-engine licences | S7 | Not chosen, so not checked |
+| Android runtime's `BreakIterator` segments ZWJ emoji and combining marks the same as JDK 21's | Redline tokenizer on device | Add an instrumented test on the Redmi 10 |
+| Swift's `Character` segmentation and `generalCategory` match Kotlin and JS on every tokenizer vector | `RedlineTests.swift` | `swift test` on the Linux runner |
+| `precomposedStringWithCanonicalMapping` is available in swift-corelibs-foundation on Linux | `Redline.swift` | Compile or runtime failure in `core-tests` |
+| `Layouts.swift` type-checks in reasonable time | `Layouts.swift` | "Expression too complex" or a slow build |
