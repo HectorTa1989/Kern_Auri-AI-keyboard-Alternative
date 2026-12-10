@@ -13,7 +13,7 @@ Both exist to measure things on real phones.
 | Part | State |
 |------|-------|
 | Design tokens (`spec/`) and both generated files | Generated and checked in CI. The generator, schema validation and contrast checker were run |
-| Pure Kotlin in `android/core` (latency recorder, suggestion harness, layouts, shift state, redline engine) | Compiled with kotlinc 2.3.10 and 26 tests pass, including shared vectors cross-checked against a Node reference. Gradle was not run |
+| Pure Kotlin in `android/core` (latency recorder, suggestion harness, layouts, shift state, redline engine) | Compiled with kotlinc 2.3.10 and 30 tests pass, including shared vectors cross-checked against a Node reference and an exhaustive check of the action-approval state machine. Gradle was not run |
 | Android Gradle project, IME, app, S3 and S5 screens | **Written, never compiled.** No Android SDK in the authoring environment. The `android` workflow is the first real build |
 | Swift packages `KernCore` and `KernUI` | **Written, never compiled.** No Swift toolchain in the authoring environment. The `ios` workflow's Linux job is the first real test run |
 | iOS app, keyboard extension, XcodeGen spec, fastlane | **Written, never compiled.** No Mac. First run is spike S6 |

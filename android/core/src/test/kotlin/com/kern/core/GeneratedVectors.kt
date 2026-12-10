@@ -8,6 +8,7 @@ object GeneratedVectors {
     data class ShiftEvent(val e: String, val t: Long, val v: Boolean)
     data class ShiftCase(val name: String, val events: List<ShiftEvent>, val uppercase: List<Boolean>, val mode: String)
     data class TokenizeCase(val name: String, val text: String, val tokens: List<String>)
+    data class LifecycleCase(val name: String, val permission: String, val sourceEnabled: Boolean, val events: List<String>, val state: String, val effects: List<String>)
     data class DiffCase(val name: String, val original: String, val revised: String, val hunks: List<Hunk>, val heavy: Boolean)
 
     val shift: List<ShiftCase> = listOf(
@@ -59,6 +60,39 @@ object GeneratedVectors {
         TokenizeCase("no-break space is a space", "a\u00A0b", listOf("a", "\u00A0", "b")),
         TokenizeCase("chained hyphens", "co-op-erate", listOf("co-op-erate")),
         TokenizeCase("latin then Han", "abc\u65E5\u672C", listOf("abc", "\u65E5", "\u672C"))
+    )
+
+    val lifecycle: List<LifecycleCase> = listOf(
+        LifecycleCase("approval with permission granted runs the action", "granted", true, listOf("shown", "holdCompleted"), "executing", listOf("execute")),
+        LifecycleCase("the executor succeeding finishes it", "granted", true, listOf("shown", "holdCompleted", "executorOk"), "done", listOf("execute")),
+        LifecycleCase("the executor failing is final", "granted", true, listOf("shown", "holdCompleted", "executorFailed"), "failed", listOf("execute")),
+        LifecycleCase("letting go early does nothing", "granted", true, listOf("shown", "holdCancelled"), "pending", listOf()),
+        LifecycleCase("rejecting ends it", "granted", true, listOf("shown", "rejected"), "rejected", listOf()),
+        LifecycleCase("approval after rejection does nothing", "granted", true, listOf("shown", "rejected", "holdCompleted"), "rejected", listOf()),
+        LifecycleCase("unknown permission asks first", "unknown", true, listOf("shown", "holdCompleted"), "awaitingPermission", listOf("requestPermission")),
+        LifecycleCase("granting the permission then runs it", "unknown", true, listOf("shown", "holdCompleted", "permissionGranted"), "executing", listOf("requestPermission", "execute")),
+        LifecycleCase("denying the permission blocks it", "unknown", true, listOf("shown", "holdCompleted", "permissionDenied"), "blocked", listOf("requestPermission")),
+        LifecycleCase("permission already denied blocks without asking", "denied", true, listOf("shown", "holdCompleted"), "blocked", listOf()),
+        LifecycleCase("source off blocks approval", "granted", false, listOf("shown", "holdCompleted"), "blocked", listOf()),
+        LifecycleCase("turning the source off stops a waiting proposal", "granted", true, listOf("shown", "sourceOff", "holdCompleted"), "blocked", listOf()),
+        LifecycleCase("turning the source back on does not revive it", "granted", true, listOf("shown", "sourceOff", "sourceOn", "holdCompleted"), "blocked", listOf()),
+        LifecycleCase("approving twice runs once", "granted", true, listOf("shown", "holdCompleted", "holdCompleted"), "executing", listOf("execute")),
+        LifecycleCase("backgrounding while waiting changes nothing", "granted", true, listOf("shown", "backgrounded", "resumed"), "pending", listOf()),
+        LifecycleCase("backgrounding after approval does not run it again", "granted", true, listOf("shown", "holdCompleted", "backgrounded", "resumed"), "executing", listOf("execute")),
+        LifecycleCase("retry after failure does not run it again", "granted", true, listOf("shown", "holdCompleted", "executorFailed", "retry"), "failed", listOf("execute")),
+        LifecycleCase("a crash while running makes the outcome failed, never a re-run", "granted", true, listOf("shown", "holdCompleted", "restarted"), "failed", listOf("execute")),
+        LifecycleCase("a crash while asking for permission loses the approval", "unknown", true, listOf("shown", "holdCompleted", "restarted"), "pending", listOf("requestPermission")),
+        LifecycleCase("approving again after that asks again", "unknown", true, listOf("shown", "holdCompleted", "restarted", "holdCompleted"), "awaitingPermission", listOf("requestPermission", "requestPermission")),
+        LifecycleCase("expiry ends a waiting proposal", "granted", true, listOf("shown", "expire", "holdCompleted"), "expired", listOf()),
+        LifecycleCase("source off while waiting for the permission blocks it", "unknown", true, listOf("shown", "holdCompleted", "sourceOff", "permissionGranted"), "blocked", listOf("requestPermission")),
+        LifecycleCase("source off while running cannot stop it", "granted", true, listOf("shown", "holdCompleted", "sourceOff", "executorOk"), "done", listOf("execute")),
+        LifecycleCase("a stray executor result before approval is ignored", "granted", true, listOf("shown", "executorOk"), "pending", listOf()),
+        LifecycleCase("a permission granted elsewhere is remembered", "unknown", true, listOf("shown", "permissionGranted", "holdCompleted"), "executing", listOf("execute")),
+        LifecycleCase("a permission denied elsewhere is remembered", "unknown", true, listOf("shown", "permissionDenied", "holdCompleted"), "blocked", listOf()),
+        LifecycleCase("terminal states ignore everything", "granted", true, listOf("shown", "holdCompleted", "executorOk", "rejected", "holdCompleted", "restarted", "expire", "retry"), "done", listOf("execute")),
+        LifecycleCase("rejecting while running cannot stop it", "granted", true, listOf("shown", "holdCompleted", "rejected", "executorOk"), "done", listOf("execute")),
+        LifecycleCase("source off then rejected is still blocked", "granted", true, listOf("shown", "sourceOff", "rejected"), "blocked", listOf()),
+        LifecycleCase("no events leaves it pending", "granted", true, listOf(), "pending", listOf())
     )
 
     val diff: List<DiffCase> = listOf(

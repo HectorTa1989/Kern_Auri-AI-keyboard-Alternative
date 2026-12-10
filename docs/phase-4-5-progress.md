@@ -14,7 +14,16 @@ client for any of it exists yet, and no screen.
 | Placeholders in the prompt are filled in a single pass, so text in the person's memory like `$&` or `{{tools}}` cannot corrupt or inject into it | A test, and a mutation check |
 | Logs for Ask carry counters only | Canary tests: conversation, memory, model output and provider errors never reach any console method |
 
-All 166 edge tests pass under Node and the TypeScript check is clean.
+| **Client-side approval rule: the proposal lifecycle** (`spec/actions/lifecycle.md`): one small state machine per proposal; the executor may run only when it returns the `execute` effect | 30 shared scenarios. **Every sequence of up to five events from six starting contexts (about 4.5 million) is checked** against five invariants, plus 200,000 random 40-event sequences. Kotlin runs all of it; the Swift mirror has the same scenarios and checks every sequence up to four events |
+
+All 166 edge tests pass under Node and the TypeScript check is clean. The 30 Kotlin tests in `android/core` pass (the 26 earlier ones plus 4 for the lifecycle).
+
+**Lifecycle mutation checks.** I broke the machine seven ways: executing with a denied permission, re-running after a crash,
+letting `retry` re-run a failed action, letting a rejection overwrite a finished action, letting resuming the app approve a waiting
+proposal, executing when the source switch is off, and no longer blocking a pending proposal when the source is turned off.
+Five were caught by the exhaustive invariants, one by a scenario (the state differed, but no action could run either way), and one
+survived because it is an equivalent mutant: turning a source off while waiting for permission already blocks the proposal, so the
+extra source check on permission-granted is unreachable defence in depth.
 
 **Mutation checks.** I broke eight things on purpose: trusting the model's approval flag, allowing proposals when tools are
 off, skipping argument validation, ignoring offsets when comparing end and start, expanding placeholders with the unsafe
@@ -37,7 +46,7 @@ faithful versions were caught.
 | Token streaming for Ask | Blocks are sent after the model finishes. Streaming partial blocks is a later change; the contract (`block` events then `done`) already allows it |
 | Five personas | The Phase 4 prompt says propose and wait. Candidates below |
 | Kotlin and Swift block parsers and renderers, the Ask screen, memory, Library, notes | The Android and iOS bases have never compiled |
-| Executors and the press-and-hold approval slip (Phase 5) | Same. The server side of the rule (always needs approval) is done; the client side (never run without approval) is not |
+| Executors and the press-and-hold approval slip (Phase 5) | The decision logic is done and verified (above). The slip UI, the haptics, the accessible alternative and the calendar, reminder and contact executors need the Android and iOS bases to compile first |
 | Ask quota of its own | Ask counts against the same daily allowance as transform. Decide when pricing is decided |
 | Real model behaviour | **No prompt has run against a real model.** Whether a model reliably returns this JSON is unknown. The retry and fallback exist because it won't always |
 

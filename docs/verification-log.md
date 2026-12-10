@@ -34,6 +34,8 @@ unless stated. Sources I could only reach through search results are marked (sea
 
 | Ask gateway, block normaliser and tool validator behave as specified | 166 vitest tests under Node 22, `tsc --noEmit`, 45 tool and 33 block vectors; Python `jsonschema` independently agrees on the schemas; 8 deliberate mutations caught | Never run on the Workers runtime, never against a real model |
 
+| Proposal lifecycle never emits `execute` without an approval, twice, after reject/expire/block, or with the source off or permission missing | Kotlin: 30 scenarios, ~4.5 million exhaustive sequences (length up to 5, 6 contexts), 200,000 random sequences; 7 deliberate breakages (5 caught by invariants, 1 by a scenario, 1 equivalent) | Swift mirror written, not compiled. The real executors, and the real UI that sends `holdCompleted`, are not built |
+
 ## Unverified (written from memory; check before relying on them)
 
 | What | Where it is used | How it will show up |

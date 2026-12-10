@@ -1,0 +1,402 @@
+{
+ "description": "Proposal lifecycle vectors. See spec/actions/lifecycle.md. effects lists every effect emitted, in order.",
+ "cases": [
+  {
+   "name": "approval with permission granted runs the action",
+   "permission": "granted",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "holdCompleted"
+   ],
+   "state": "executing",
+   "effects": [
+    "execute"
+   ]
+  },
+  {
+   "name": "the executor succeeding finishes it",
+   "permission": "granted",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "holdCompleted",
+    "executorOk"
+   ],
+   "state": "done",
+   "effects": [
+    "execute"
+   ]
+  },
+  {
+   "name": "the executor failing is final",
+   "permission": "granted",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "holdCompleted",
+    "executorFailed"
+   ],
+   "state": "failed",
+   "effects": [
+    "execute"
+   ]
+  },
+  {
+   "name": "letting go early does nothing",
+   "permission": "granted",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "holdCancelled"
+   ],
+   "state": "pending",
+   "effects": []
+  },
+  {
+   "name": "rejecting ends it",
+   "permission": "granted",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "rejected"
+   ],
+   "state": "rejected",
+   "effects": []
+  },
+  {
+   "name": "approval after rejection does nothing",
+   "permission": "granted",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "rejected",
+    "holdCompleted"
+   ],
+   "state": "rejected",
+   "effects": []
+  },
+  {
+   "name": "unknown permission asks first",
+   "permission": "unknown",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "holdCompleted"
+   ],
+   "state": "awaitingPermission",
+   "effects": [
+    "requestPermission"
+   ]
+  },
+  {
+   "name": "granting the permission then runs it",
+   "permission": "unknown",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "holdCompleted",
+    "permissionGranted"
+   ],
+   "state": "executing",
+   "effects": [
+    "requestPermission",
+    "execute"
+   ]
+  },
+  {
+   "name": "denying the permission blocks it",
+   "permission": "unknown",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "holdCompleted",
+    "permissionDenied"
+   ],
+   "state": "blocked",
+   "effects": [
+    "requestPermission"
+   ]
+  },
+  {
+   "name": "permission already denied blocks without asking",
+   "permission": "denied",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "holdCompleted"
+   ],
+   "state": "blocked",
+   "effects": []
+  },
+  {
+   "name": "source off blocks approval",
+   "permission": "granted",
+   "sourceEnabled": false,
+   "events": [
+    "shown",
+    "holdCompleted"
+   ],
+   "state": "blocked",
+   "effects": []
+  },
+  {
+   "name": "turning the source off stops a waiting proposal",
+   "permission": "granted",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "sourceOff",
+    "holdCompleted"
+   ],
+   "state": "blocked",
+   "effects": []
+  },
+  {
+   "name": "turning the source back on does not revive it",
+   "permission": "granted",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "sourceOff",
+    "sourceOn",
+    "holdCompleted"
+   ],
+   "state": "blocked",
+   "effects": []
+  },
+  {
+   "name": "approving twice runs once",
+   "permission": "granted",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "holdCompleted",
+    "holdCompleted"
+   ],
+   "state": "executing",
+   "effects": [
+    "execute"
+   ]
+  },
+  {
+   "name": "backgrounding while waiting changes nothing",
+   "permission": "granted",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "backgrounded",
+    "resumed"
+   ],
+   "state": "pending",
+   "effects": []
+  },
+  {
+   "name": "backgrounding after approval does not run it again",
+   "permission": "granted",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "holdCompleted",
+    "backgrounded",
+    "resumed"
+   ],
+   "state": "executing",
+   "effects": [
+    "execute"
+   ]
+  },
+  {
+   "name": "retry after failure does not run it again",
+   "permission": "granted",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "holdCompleted",
+    "executorFailed",
+    "retry"
+   ],
+   "state": "failed",
+   "effects": [
+    "execute"
+   ]
+  },
+  {
+   "name": "a crash while running makes the outcome failed, never a re-run",
+   "permission": "granted",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "holdCompleted",
+    "restarted"
+   ],
+   "state": "failed",
+   "effects": [
+    "execute"
+   ]
+  },
+  {
+   "name": "a crash while asking for permission loses the approval",
+   "permission": "unknown",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "holdCompleted",
+    "restarted"
+   ],
+   "state": "pending",
+   "effects": [
+    "requestPermission"
+   ]
+  },
+  {
+   "name": "approving again after that asks again",
+   "permission": "unknown",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "holdCompleted",
+    "restarted",
+    "holdCompleted"
+   ],
+   "state": "awaitingPermission",
+   "effects": [
+    "requestPermission",
+    "requestPermission"
+   ]
+  },
+  {
+   "name": "expiry ends a waiting proposal",
+   "permission": "granted",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "expire",
+    "holdCompleted"
+   ],
+   "state": "expired",
+   "effects": []
+  },
+  {
+   "name": "source off while waiting for the permission blocks it",
+   "permission": "unknown",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "holdCompleted",
+    "sourceOff",
+    "permissionGranted"
+   ],
+   "state": "blocked",
+   "effects": [
+    "requestPermission"
+   ]
+  },
+  {
+   "name": "source off while running cannot stop it",
+   "permission": "granted",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "holdCompleted",
+    "sourceOff",
+    "executorOk"
+   ],
+   "state": "done",
+   "effects": [
+    "execute"
+   ]
+  },
+  {
+   "name": "a stray executor result before approval is ignored",
+   "permission": "granted",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "executorOk"
+   ],
+   "state": "pending",
+   "effects": []
+  },
+  {
+   "name": "a permission granted elsewhere is remembered",
+   "permission": "unknown",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "permissionGranted",
+    "holdCompleted"
+   ],
+   "state": "executing",
+   "effects": [
+    "execute"
+   ]
+  },
+  {
+   "name": "a permission denied elsewhere is remembered",
+   "permission": "unknown",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "permissionDenied",
+    "holdCompleted"
+   ],
+   "state": "blocked",
+   "effects": []
+  },
+  {
+   "name": "terminal states ignore everything",
+   "permission": "granted",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "holdCompleted",
+    "executorOk",
+    "rejected",
+    "holdCompleted",
+    "restarted",
+    "expire",
+    "retry"
+   ],
+   "state": "done",
+   "effects": [
+    "execute"
+   ]
+  },
+  {
+   "name": "rejecting while running cannot stop it",
+   "permission": "granted",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "holdCompleted",
+    "rejected",
+    "executorOk"
+   ],
+   "state": "done",
+   "effects": [
+    "execute"
+   ]
+  },
+  {
+   "name": "source off then rejected is still blocked",
+   "permission": "granted",
+   "sourceEnabled": true,
+   "events": [
+    "shown",
+    "sourceOff",
+    "rejected"
+   ],
+   "state": "blocked",
+   "effects": []
+  },
+  {
+   "name": "no events leaves it pending",
+   "permission": "granted",
+   "sourceEnabled": true,
+   "events": [],
+   "state": "pending",
+   "effects": []
+  }
+ ]
+}

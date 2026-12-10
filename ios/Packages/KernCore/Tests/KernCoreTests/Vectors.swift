@@ -23,3 +23,11 @@ enum Vectors {
     struct DiffCase: Decodable { let name: String; let original: String; let revised: String; let hunks: [Hunk]; let heavy: Bool }
     struct DiffFile: Decodable { let cases: [DiffCase] }
 }
+
+extension Vectors {
+    struct LifecycleCase: Decodable {
+        let name: String; let permission: String; let sourceEnabled: Bool
+        let events: [String]; let state: String; let effects: [String]
+    }
+    struct LifecycleFile: Decodable { let cases: [LifecycleCase] }
+}
