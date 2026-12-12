@@ -92,11 +92,13 @@ const shift = read("spec/vectors/shift-state.json").cases;
 const tok = read("spec/vectors/redline-tokenize.json").cases;
 const diff = read("spec/vectors/redline-diff.json").cases;
 const lifecycle = read("spec/vectors/lifecycle.json").cases;
+const sseCases = read("spec/vectors/sse.json").cases;
 let gv = hdr + "package com.kern.core\n\nimport com.kern.core.redline.Hunk\n\nobject GeneratedVectors {\n";
 gv += "    data class ShiftEvent(val e: String, val t: Long, val v: Boolean)\n";
 gv += "    data class ShiftCase(val name: String, val events: List<ShiftEvent>, val uppercase: List<Boolean>, val mode: String)\n";
 gv += "    data class TokenizeCase(val name: String, val text: String, val tokens: List<String>)\n";
 gv += "    data class LifecycleCase(val name: String, val permission: String, val sourceEnabled: Boolean, val events: List<String>, val state: String, val effects: List<String>)\n";
+gv += "    data class SseCase(val name: String, val chunks: List<String>, val events: List<String>)\n";
 gv += "    data class DiffCase(val name: String, val original: String, val revised: String, val hunks: List<Hunk>, val heavy: Boolean)\n\n";
 gv += "    val shift: List<ShiftCase> = listOf(\n" + shift.map((c) =>
   `        ShiftCase(${kstr(c.name)}, listOf(${c.events.map((e) => `ShiftEvent(${kstr(e.e)}, ${e.t ?? 0}L, ${e.v ?? false})`).join(", ")}), listOf(${c.uppercase.join(", ")}), ${kstr(c.mode)})`).join(",\n") + "\n    )\n\n";
@@ -104,6 +106,8 @@ gv += "    val tokenize: List<TokenizeCase> = listOf(\n" + tok.map((c) =>
   `        TokenizeCase(${kstr(c.name)}, ${kstr(c.text)}, listOf(${c.tokens.map(kstr).join(", ")}))`).join(",\n") + "\n    )\n\n";
 gv += "    val lifecycle: List<LifecycleCase> = listOf(\n" + lifecycle.map((c) =>
   `        LifecycleCase(${kstr(c.name)}, ${kstr(c.permission)}, ${c.sourceEnabled}, listOf(${c.events.map(kstr).join(", ")}), ${kstr(c.state)}, listOf(${c.effects.map(kstr).join(", ")}))`).join(",\n") + "\n    )\n\n";
+gv += "    val sse: List<SseCase> = listOf(\n" + sseCases.map((c) =>
+  `        SseCase(${kstr(c.name)}, listOf(${c.chunks.map(kstr).join(", ")}), listOf(${c.events.map(kstr).join(", ")}))`).join(",\n") + "\n    )\n\n";
 gv += "    val diff: List<DiffCase> = listOf(\n" + diff.map((c) =>
   `        DiffCase(${kstr(c.name)}, ${kstr(c.original)}, ${kstr(c.revised)}, listOf(${c.hunks.map((h) => `Hunk(${h.at}, ${h.delCount}, ${kstr(h.del)}, ${kstr(h.ins)})`).join(", ")}), ${c.heavy})`).join(",\n") + "\n    )\n}\n";
 

@@ -1,0 +1,203 @@
+{
+ "description": "SSE parser vectors. chunks are fed in order; events are the data payloads returned, in order. See the SSE specification for the rules this follows.",
+ "cases": [
+  {
+   "name": "one event",
+   "chunks": [
+    "data: hello\n\n"
+   ],
+   "events": [
+    "hello"
+   ]
+  },
+  {
+   "name": "two events in one chunk",
+   "chunks": [
+    "data: a\n\ndata: b\n\n"
+   ],
+   "events": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "name": "split in the middle of a line",
+   "chunks": [
+    "data: hel",
+    "lo\n\n"
+   ],
+   "events": [
+    "hello"
+   ]
+  },
+  {
+   "name": "split between the two newlines",
+   "chunks": [
+    "data: a\n",
+    "\ndata: b\n",
+    "\n"
+   ],
+   "events": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "name": "CRLF line endings",
+   "chunks": [
+    "data: a\r\n\r\ndata: b\r\n\r\n"
+   ],
+   "events": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "name": "CR only line endings",
+   "chunks": [
+    "data: a\r\rdata: b\r\r"
+   ],
+   "events": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "name": "CR and LF split across chunks",
+   "chunks": [
+    "data: a\r",
+    "\n\r",
+    "\n"
+   ],
+   "events": [
+    "a"
+   ]
+  },
+  {
+   "name": "comment lines are ignored",
+   "chunks": [
+    ": keep-alive\ndata: a\n\n"
+   ],
+   "events": [
+    "a"
+   ]
+  },
+  {
+   "name": "a comment alone makes no event",
+   "chunks": [
+    ": ping\n\n"
+   ],
+   "events": []
+  },
+  {
+   "name": "several data lines join with a newline",
+   "chunks": [
+    "data: a\ndata: b\n\n"
+   ],
+   "events": [
+    "a\nb"
+   ]
+  },
+  {
+   "name": "no space after the colon",
+   "chunks": [
+    "data:x\n\n"
+   ],
+   "events": [
+    "x"
+   ]
+  },
+  {
+   "name": "only one leading space is removed",
+   "chunks": [
+    "data:  x\n\n"
+   ],
+   "events": [
+    " x"
+   ]
+  },
+  {
+   "name": "unknown fields are ignored",
+   "chunks": [
+    "event: msg\nid: 7\nretry: 100\ndata: a\n\n"
+   ],
+   "events": [
+    "a"
+   ]
+  },
+  {
+   "name": "an empty data line is an empty event",
+   "chunks": [
+    "data:\n\n"
+   ],
+   "events": [
+    ""
+   ]
+  },
+  {
+   "name": "a line with no colon is a field with an empty value",
+   "chunks": [
+    "data\n\n"
+   ],
+   "events": [
+    ""
+   ]
+  },
+  {
+   "name": "an event cut off by the end of the stream is dropped",
+   "chunks": [
+    "data: a\n\ndata: b"
+   ],
+   "events": [
+    "a"
+   ]
+  },
+  {
+   "name": "blank lines between events are harmless",
+   "chunks": [
+    "\n\ndata: a\n\n\n\ndata: b\n\n"
+   ],
+   "events": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "name": "json payload with colons and unicode",
+   "chunks": [
+    "data: {\"type\":\"delta\",\"text\":\"Xin chào: 👋\"}\n\n"
+   ],
+   "events": [
+    "{\"type\":\"delta\",\"text\":\"Xin chào: 👋\"}"
+   ]
+  },
+  {
+   "name": "one character at a time",
+   "chunks": [
+    "d",
+    "a",
+    "t",
+    "a",
+    ":",
+    " ",
+    "o",
+    "k",
+    "\n",
+    "\n"
+   ],
+   "events": [
+    "ok"
+   ]
+  },
+  {
+   "name": "the gateway's own stream",
+   "chunks": [
+    "data: {\"type\":\"delta\",\"text\":\"Hey\"}\n\ndata: {\"type\":\"done\",\"usage\":{\"in\":3,\"out\":1}}\n\n"
+   ],
+   "events": [
+    "{\"type\":\"delta\",\"text\":\"Hey\"}",
+    "{\"type\":\"done\",\"usage\":{\"in\":3,\"out\":1}}"
+   ]
+  }
+ ]
+}

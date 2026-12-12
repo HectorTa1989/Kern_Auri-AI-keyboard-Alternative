@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Debug builds only: lets the keyboard talk to a development gateway over plain http on your own network. -->
+    <application android:usesCleartextTraffic="true" />
+</manifest>

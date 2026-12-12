@@ -9,6 +9,7 @@ object GeneratedVectors {
     data class ShiftCase(val name: String, val events: List<ShiftEvent>, val uppercase: List<Boolean>, val mode: String)
     data class TokenizeCase(val name: String, val text: String, val tokens: List<String>)
     data class LifecycleCase(val name: String, val permission: String, val sourceEnabled: Boolean, val events: List<String>, val state: String, val effects: List<String>)
+    data class SseCase(val name: String, val chunks: List<String>, val events: List<String>)
     data class DiffCase(val name: String, val original: String, val revised: String, val hunks: List<Hunk>, val heavy: Boolean)
 
     val shift: List<ShiftCase> = listOf(
@@ -93,6 +94,29 @@ object GeneratedVectors {
         LifecycleCase("rejecting while running cannot stop it", "granted", true, listOf("shown", "holdCompleted", "rejected", "executorOk"), "done", listOf("execute")),
         LifecycleCase("source off then rejected is still blocked", "granted", true, listOf("shown", "sourceOff", "rejected"), "blocked", listOf()),
         LifecycleCase("no events leaves it pending", "granted", true, listOf(), "pending", listOf())
+    )
+
+    val sse: List<SseCase> = listOf(
+        SseCase("one event", listOf("data: hello\n\n"), listOf("hello")),
+        SseCase("two events in one chunk", listOf("data: a\n\ndata: b\n\n"), listOf("a", "b")),
+        SseCase("split in the middle of a line", listOf("data: hel", "lo\n\n"), listOf("hello")),
+        SseCase("split between the two newlines", listOf("data: a\n", "\ndata: b\n", "\n"), listOf("a", "b")),
+        SseCase("CRLF line endings", listOf("data: a\r\n\r\ndata: b\r\n\r\n"), listOf("a", "b")),
+        SseCase("CR only line endings", listOf("data: a\r\rdata: b\r\r"), listOf("a", "b")),
+        SseCase("CR and LF split across chunks", listOf("data: a\r", "\n\r", "\n"), listOf("a")),
+        SseCase("comment lines are ignored", listOf(": keep-alive\ndata: a\n\n"), listOf("a")),
+        SseCase("a comment alone makes no event", listOf(": ping\n\n"), listOf()),
+        SseCase("several data lines join with a newline", listOf("data: a\ndata: b\n\n"), listOf("a\nb")),
+        SseCase("no space after the colon", listOf("data:x\n\n"), listOf("x")),
+        SseCase("only one leading space is removed", listOf("data:  x\n\n"), listOf(" x")),
+        SseCase("unknown fields are ignored", listOf("event: msg\nid: 7\nretry: 100\ndata: a\n\n"), listOf("a")),
+        SseCase("an empty data line is an empty event", listOf("data:\n\n"), listOf("")),
+        SseCase("a line with no colon is a field with an empty value", listOf("data\n\n"), listOf("")),
+        SseCase("an event cut off by the end of the stream is dropped", listOf("data: a\n\ndata: b"), listOf("a")),
+        SseCase("blank lines between events are harmless", listOf("\n\ndata: a\n\n\n\ndata: b\n\n"), listOf("a", "b")),
+        SseCase("json payload with colons and unicode", listOf("data: {\"type\":\"delta\",\"text\":\"Xin ch\u00E0o: \uD83D\uDC4B\"}\n\n"), listOf("{\"type\":\"delta\",\"text\":\"Xin ch\u00E0o: \uD83D\uDC4B\"}")),
+        SseCase("one character at a time", listOf("d", "a", "t", "a", ":", " ", "o", "k", "\n", "\n"), listOf("ok")),
+        SseCase("the gateway's own stream", listOf("data: {\"type\":\"delta\",\"text\":\"Hey\"}\n\ndata: {\"type\":\"done\",\"usage\":{\"in\":3,\"out\":1}}\n\n"), listOf("{\"type\":\"delta\",\"text\":\"Hey\"}", "{\"type\":\"done\",\"usage\":{\"in\":3,\"out\":1}}"))
     )
 
     val diff: List<DiffCase> = listOf(

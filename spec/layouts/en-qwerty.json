@@ -234,16 +234,36 @@
       "width": 1.5
      },
      {
-      "type": "nextKeyboard",
-      "width": 1
+      "type": "nextKeyboard"
+     },
+     {
+      "type": "char",
+      "c": ",",
+      "alternates": [
+       "'",
+       "\"",
+       ";",
+       ":"
+      ]
      },
      {
       "type": "space",
-      "width": 5
+      "width": 4
+     },
+     {
+      "type": "char",
+      "c": ".",
+      "alternates": [
+       "!",
+       "?",
+       "…",
+       ":",
+       ";"
+      ]
      },
      {
       "type": "returnKey",
-      "width": 2.5
+      "width": 1.5
      }
     ]
    }
