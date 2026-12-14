@@ -6,6 +6,7 @@ import { fallbackBlocks, parseModelOutput, type Block } from "./blocks";
 import { ApiError, errorResponse } from "./errors";
 import { signJwt, verifyJwt, type Claims } from "./jwt";
 import { safeApp, type Logger, type Platform, type Task } from "./log";
+import { SurrogateSafe } from "./unicode";
 import type { Meter } from "./meter";
 import { isLang, isStyle, renderPrompt, type LangId, type StyleId } from "./prompts";
 import type { Provider, ProviderEvent } from "./providers/types";
@@ -126,6 +127,7 @@ export function createApp(deps: Deps) {
       .stream({ system: prompt.system, user: prompt.user, maxOutputTokens: prompt.maxOutputTokens, signal: c.req.raw.signal })[Symbol.asyncIterator]();
     let usage = { in: 0, out: 0 };
     let finished = false;
+    const safe = new SurrogateSafe();
     const finish = async (ok: boolean, code?: ApiError["code"]) => {
       if (finished) return;
       finished = true;
@@ -139,13 +141,17 @@ export function createApp(deps: Deps) {
           for (;;) {
             const step: IteratorResult<ProviderEvent> = await iterator.next();
             if (step.done) {
+              const rest = safe.flush();
+              if (rest) controller.enqueue(sse({ type: "delta", text: rest }));
               controller.enqueue(sse({ type: "done", usage }));
               controller.close();
               await finish(true);
               return;
             }
             if (step.value.type === "usage") { usage = { in: step.value.in, out: step.value.out }; continue; }
-            controller.enqueue(sse({ type: "delta", text: step.value.text }));
+            const text = safe.push(step.value.text);
+            if (text === "") continue;            // only held back half a character; wait for the rest
+            controller.enqueue(sse({ type: "delta", text }));
             return;
           }
         } catch {

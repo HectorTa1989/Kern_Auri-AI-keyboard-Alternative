@@ -31,3 +31,8 @@ extension Vectors {
     }
     struct LifecycleFile: Decodable { let cases: [LifecycleCase] }
 }
+
+extension Vectors {
+    struct SseCase: Decodable { let name: String; let chunks: [String]; let events: [String] }
+    struct SseFile: Decodable { let cases: [SseCase] }
+}

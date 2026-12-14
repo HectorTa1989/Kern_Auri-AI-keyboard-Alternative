@@ -114,6 +114,12 @@ class ToolFlowTest {
         assertEquals(ToolState.Idle, r.flow.state); assertTrue(r.states.none { it is ToolState.Redline })
     }
 
+    @Test fun `an unexpected exception still ends the waiting state`() {
+        val r = Rig(FakePort { throw IllegalStateException("boom with the text inside") })
+        r.run(Tool.FIX, FakeField("hello", 2), text)
+        assertEquals("Something went wrong on our side. Try again.", (r.states.last() as ToolState.Message).text); assertEquals("provider", r.ledger.recent(1)[0].outcome)
+    }
+
     @Test fun `applying with nothing proposed does nothing`() { val r = Rig(); assertNull(r.flow.apply(FakeField("x", 1))) }
 
     @Test fun `applying after the person kept typing is refused`() {

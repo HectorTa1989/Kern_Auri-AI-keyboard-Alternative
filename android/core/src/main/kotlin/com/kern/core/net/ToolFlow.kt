@@ -76,6 +76,12 @@ class ToolFlow(
                     ledger.finish(id, e.code)
                     if (myGen == generation && e.code != "cancelled") set(ToolState.Message(e.userMessage))
                 }
+            } catch (e: Exception) {
+                // Anything unexpected must still end the waiting state. Never inspect or log the error: it can echo the text.
+                main {
+                    ledger.finish(id, "provider")
+                    if (myGen == generation) set(ToolState.Message(UserMessages.forCode("provider")))
+                }
             }
         }
     }

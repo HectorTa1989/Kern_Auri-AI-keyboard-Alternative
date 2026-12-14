@@ -152,6 +152,11 @@ class GatewayClientTest {
         assertTrue("took ${(System.nanoTime() - start) / 1_000_000} ms", (System.nanoTime() - start) / 1_000_000 < 2000)
     }
 
+    @Test fun `a malformed event is an error and never silently skipped`() = withGateway { g ->
+        g.handler = { ex, _ -> g.sse(ex, listOf("""{"type":"delta","text":"Hey"}""", "this is not json", """{"type":"done","usage":{"in":1,"out":1}}""")) }
+        assertEquals("provider", code { client(g).transform(req) }.code)
+    }
+
     @Test fun `unknown error codes fall back to a safe message`() {
         assertEquals("Something went wrong on our side. Try again.", UserMessages.forCode("martian")); assertNull(null)
     }

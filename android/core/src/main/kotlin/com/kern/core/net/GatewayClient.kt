@@ -144,7 +144,7 @@ class GatewayClient(
                     val n = r.read(buf)
                     if (n < 0) break
                     for (data in parser.feed(String(buf, 0, n))) {
-                        val m = Json.parse(data) as Map<*, *>
+                        val m = try { Json.parse(data) as Map<*, *> } catch (e: Exception) { throw GatewayException("provider") }   // never skip an event silently
                         when (m["type"]) {
                             "delta" -> { val t = m["text"] as String; out.append(t); onEvent(TransformEvent.Delta(t)) }
                             "done" -> { val u = m["usage"] as? Map<*, *>; tin = (u?.get("in") as? Long)?.toInt() ?: 0; tout = (u?.get("out") as? Long)?.toInt() ?: 0; done = true; onEvent(TransformEvent.Done(tin, tout)) }
