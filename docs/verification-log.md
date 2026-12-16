@@ -36,6 +36,11 @@ unless stated. Sources I could only reach through search results are marked (sea
 
 | Proposal lifecycle never emits `execute` without an approval, twice, after reject/expire/block, or with the source off or permission missing | Kotlin: 30 scenarios, ~4.5 million exhaustive sequences (length up to 5, 6 contexts), 200,000 random sequences; 7 deliberate breakages (5 caught by invariants, 1 by a scenario, 1 equivalent) | Swift mirror written, not compiled. The real executors, and the real UI that sends `holdCompleted`, are not built |
 
+| Whole Android project compiles against a real `android.jar` (API 36) | kotlinc 2.3.10 with the framework jar from GitHub (Reginer/aosp-android-jar) | Proves framework API usage, not behaviour on a phone, and not Gradle |
+| Swift KernCore (pure Foundation) builds and 85 tests pass | Swift 5.10 on Linux (SwiftWasm release toolchain from GitHub) | UIKit code is not covered. CI uses Swift 6.0 and has never run |
+| Kotlin client and tool flow work against the real Node gateway over HTTP | `scripts/e2e.sh`, passing | |
+| Gateway never splits a character across stream events | Unit tests, an app-level test feeding one UTF-16 unit at a time, and a mutation check | Found by a live Swift test; the Swift live suite was not re-confirmed after the fix (sandbox timeouts) |
+
 ## Unverified (written from memory; check before relying on them)
 
 | What | Where it is used | How it will show up |
@@ -63,3 +68,6 @@ unless stated. Sources I could only reach through search results are marked (sea
 | Streaming `ReadableStream` `pull` semantics behave the same on Workers as under Node | `src/app.ts` | Run it on Workers and disconnect a client mid-stream |
 | A real model returns the block JSON reliably enough that the one retry and the plain-text fallback are rarely needed | `/v1/ask` | Run the prompt against the chosen provider and count retries and fallbacks |
 | Real UTC offsets range from -12:00 to +14:00 (the validator's bounds) | `src/tools.ts` | Check the IANA tz database if a country changes its offset |
+| `sourceSets.getByName("main").assets.srcDir(...)` works under AGP 9.4's DSL | `android/ime/build.gradle.kts` | Gradle sync error |
+| Real behaviour of the keyboard on a phone: touch feel, latency, haptics, other apps' InputConnection quirks, Xiaomi background limits | `android/ime`, `android/app` | Run spikes S3 and S5 and use it |
+| iOS `UITextDocumentProxy` adapter semantics (Character units, `adjustTextPosition`) | Not written yet | Write and test on the iPhone |

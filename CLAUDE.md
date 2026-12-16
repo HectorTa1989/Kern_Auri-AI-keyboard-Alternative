@@ -33,6 +33,10 @@ docs/        plan, spikes, verification-log.md
 10. **Surgical changes.** Don't rewrite working code to tidy it. Small commits, one concern each. Run the relevant tests before saying something works, and show the command and its output.
 11. **Ask before irreversible choices:** product name, provider selection, pricing, anything that costs money, anything that touches my Apple Developer or Google Play accounts.
 
+## Android UI rule
+
+The keyboard and the companion app use only the Android framework (plain Views, no Compose, no AndroidX). That is deliberate: it can be compile-checked against `android.jar` without Maven. Do not add Compose or AndroidX without saying what verification is lost. The phase prompts in `docs/prompts/` that mention Compose are out of date on this point; `docs/STATUS.md` is current.
+
 ## Performance and memory floors
 
 - The Redmi 10 is the Android performance floor. Budgets are in plan section 8.1.

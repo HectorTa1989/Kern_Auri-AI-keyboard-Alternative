@@ -4,7 +4,7 @@ A keyboard with an assistant inside it. Native Kotlin on Android, native Swift o
 `docs/kern-building-plan.md`; the standing rules for AI-assisted work are in `CLAUDE.md`; the per-phase
 prompts are in `docs/prompts/`.
 
-**Status: Phase 0 (spikes and scaffolding), plus the device-free parts of Phase 1, the redline engine and the gateway half of Phase 2. See `docs/phase-1-progress.md`, `docs/phase-2-progress.md` and `docs/phase-4-5-progress.md`.** Nothing here is a product yet. The Android keyboard types
+**Status: read `docs/STATUS.md` first.** The gateway, shared logic, Android keyboard and the Swift logic layer are built and checked. The iOS keyboard UI, dictation, the app screens, executors and paywall are not built.
 "a" and backspace. The iOS keyboard types "a", space and backspace and tests the microphone handoff.
 Both exist to measure things on real phones.
 
