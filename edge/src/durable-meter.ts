@@ -6,6 +6,7 @@ const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 /** One SQLite object coordinates per-device quotas and the global model budget. */
 export class UsageMeterObject extends DurableObject<Env> {
+  private lastCleanupDay = "";
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     const sql = this.ctx.storage.sql;
@@ -19,13 +20,19 @@ export class UsageMeterObject extends DurableObject<Env> {
     return this.ctx.storage.transactionSync(() => {
       const sql = this.ctx.storage.sql;
       sql.exec("DELETE FROM hits WHERE ts < ?", nowMs - 60_000);
+      const today = day(nowMs);
+      if (this.lastCleanupDay !== today) {
+        const cutoff = day(nowMs - 2 * 86_400_000);
+        sql.exec("DELETE FROM daily WHERE day < ?", cutoff);
+        sql.exec("DELETE FROM tokens WHERE day < ?", cutoff);
+        this.lastCleanupDay = today;
+      }
       const rate = sql.exec<{ n: number; oldest: number | null }>(
         "SELECT COUNT(*) AS n, MIN(ts) AS oldest FROM hits WHERE device = ?", deviceId,
       ).one();
       if (rate.n >= limits.ratePerMinute) {
         return { ok: false, code: "rate", retryAfterSec: Math.max(1, Math.ceil(((rate.oldest ?? nowMs) + 60_000 - nowMs) / 1000)) };
       }
-      const today = day(nowMs);
       const used = sql.exec<{ n: number }>("SELECT n FROM daily WHERE device = ? AND day = ?", deviceId, today).toArray()[0]?.n ?? 0;
       if (used >= limits.dailyTransforms) return { ok: false, code: "quota" };
       const tokens = sql.exec<{ n: number }>("SELECT n FROM tokens WHERE day = ?", today).toArray()[0]?.n ?? 0;
