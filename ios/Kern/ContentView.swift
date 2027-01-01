@@ -30,7 +30,7 @@ struct ContentView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Kern").font(.system(size: KernTokens.Scale.display, weight: .bold)).foregroundStyle(ink(KernTokens.key))
-                Text("Phase 0 build. The keyboard types \u{201C}a\u{201D}, space and backspace, and tests the mic handoff.")
+                Text("Development build. The keyboard supports basic typing and tests the mic handoff. Assistant features are still in progress.")
                     .foregroundStyle(ink(KernTokens.key))
 
                 heading("Set up the keyboard")

@@ -10,16 +10,16 @@ Written 2026-12-15, updated after the Workers AI adapter and release gate work. 
 | Gateway (`edge/`): session, transform (SSE), Ask with typed blocks and validated tool proposals, limits, fail-closed config, logging | 179 tests pass. A Cloudflare Workers AI adapter is written and Wrangler bundles both environments. **Not production ready**: no real attestation or durable metering; live inference has not been evaluated |
 | **Android keyboard** (`android/`) | Written, framework-only (no Compose, no AndroidX): Canvas key grid, layers, shift, long-press alternates, backspace repeat, autocorrect with undo, suggestions, clipboard strip, tone strip with variable-font morph, tool row, redline sheet, language picker, ledger, accessibility nodes, haptics. Companion app: setup, settings, ledger screen, font-morph spike |
 | **Swift logic** (`ios/Packages/KernCore`) | Same logic as Android in pure Swift: controller, suggester, text capture, redline session, ledger, SSE, gateway client, tool flow |
-| **iOS keyboard UI** | **Not written.** `ios/KernKeyboard` is still the Phase 0 probe (types a, space, backspace, mic handoff test). The real UIKit key grid, strips, sheet and settings screens are the main iOS gap |
+| **iOS keyboard UI** | A UIKit button grid now uses `KernCore` layouts and typing logic, including text field type selection. The strips, redline sheet, suggestion presentation, settings and AI tools are not yet connected; device touch behavior is untested |
 
 ## How it was checked, and what that does and does not prove
 
 | Check | Result |
 |-------|--------|
 | Kotlin core: 174 tests under kotlinc 2.3.10 | Pass |
-| Whole Android project (core + keyboard + app) compiled against a real `android.jar` (API 36, from GitHub) | Compiles, no errors |
+| Android Gradle `:core:testDebugUnitTest :app:assembleDebug` on GitHub Actions | Pass after upgrading to AGP 9.5.0; debug APK artifact produced. Device behavior remains untested |
 | Gateway: 179 vitest tests, typecheck, Wrangler dry bundle | Pass; Workers runtime requests and live AI still untested |
-| Swift KernCore: 85 tests on Swift 5.10 / Linux | Pass (3 live tests skipped unless `KERN_E2E_URL` is set) |
+| Swift KernCore on GitHub Actions Ubuntu 24.04 | Pass; live gateway tests still require `KERN_E2E_URL` |
 | Kotlin end-to-end against the live Node gateway (`scripts/e2e.sh`) | Pass: streaming, redline apply, quota, cancel in milliseconds, Unicode, unreachable server |
 | Swift live tests against the live gateway | The first run **found a real bug** (below). I fixed it and could not re-confirm the Swift live run afterwards: the sandbox cut the runs off. **Run it yourself** (commands below) |
 | Mutation checks (breaking code on purpose) | Used on the gateway, redline, lifecycle and the Unicode fix; the tests caught them |

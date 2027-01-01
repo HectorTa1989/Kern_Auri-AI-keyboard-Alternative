@@ -2,8 +2,7 @@ import UIKit
 import KernCore
 import KernDesignTokens
 
-/// Phase 0 keyboard. It inserts "a" and a space, deletes, shows the next-keyboard key, and drives the mic
-/// handoff for spike S1. It does nothing else. Typing works with Full Access off; the mic key needs it.
+/// UIKit keyboard using the shared typing controller. AI and dictation remain separate release work.
 final class KeyboardViewController: UIInputViewController {
     private let group = AppGroup.fromBundle()
     private lazy var log: SharedLog? = group?.url("logs").map { SharedLog(directory: $0, name: "keyboard.log") }
@@ -15,6 +14,11 @@ final class KeyboardViewController: UIInputViewController {
     private var overlay: DebugOverlayView?
     private var timer: Timer?
     private var heightConstraint: NSLayoutConstraint?
+    private let grid = UIStackView()
+    private lazy var proxyField = ProxyField(owner: self)
+    private lazy var keyboard = KeyboardController(host: self)
+    private var renderedLayer = ""
+    private var renderedUppercase = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -25,15 +29,15 @@ final class KeyboardViewController: UIInputViewController {
         status.textColor = KernTokens.key.uiColor
         status.text = "Kern"
 
-        let aKey = key("a") { [weak self] in self?.textDocumentProxy.insertText("a") }
-        let space = key("space") { [weak self] in self?.textDocumentProxy.insertText(" ") }
-        let del = key("\u{232B}") { [weak self] in self?.textDocumentProxy.deleteBackward() }
+        grid.axis = .vertical
+        grid.spacing = 6
+        grid.distribution = .fillEqually
         configure(globe, title: "\u{1F310}")
         globe.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
         configure(micKey, title: "mic")
         micKey.addAction(UIAction { [weak self] _ in self?.micTapped() }, for: .touchUpInside)
 
-        var rows: [UIView] = [row([globe, aKey, space, del]), row([micKey] + debugKey())]
+        var rows: [UIView] = [grid, row([micKey] + debugKey())]
         rows.insert(status, at: 0)
         let stack = UIStackView(arrangedSubviews: rows)
         stack.axis = .vertical
@@ -47,12 +51,13 @@ final class KeyboardViewController: UIInputViewController {
             stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 6),
             stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -6),
         ])
-        let h = view.heightAnchor.constraint(equalToConstant: 216)
+        let h = view.heightAnchor.constraint(equalToConstant: 280)
         h.priority = .init(999)
         h.isActive = true
         heightConstraint = h
 
         bridge.observeState { [weak self] in self?.refreshMic() }
+        keyboard.startField(currentFieldKind())
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -74,7 +79,45 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
-        globe.isHidden = !needsInputModeSwitchKey
+    }
+
+    override func textDidChange(_ textInput: UITextInput?) {
+        super.textDidChange(textInput)
+        let kind = currentFieldKind()
+        if kind != keyboard.kind { keyboard.startField(kind) }
+    }
+
+    private func currentFieldKind() -> FieldKind {
+        let p = textDocumentProxy
+        var traits = IOSTraits()
+        switch p.keyboardType {
+        case .numberPad: traits.keyboardType = "numberPad"
+        case .decimalPad: traits.keyboardType = "decimalPad"
+        case .phonePad: traits.keyboardType = "phonePad"
+        case .asciiCapableNumberPad: traits.keyboardType = "asciiCapableNumberPad"
+        case .numbersAndPunctuation: traits.keyboardType = "numbersAndPunctuation"
+        case .emailAddress: traits.keyboardType = "emailAddress"
+        case .URL: traits.keyboardType = "URL"
+        default: break
+        }
+        switch p.autocapitalizationType {
+        case .words: traits.autocapitalization = "words"
+        case .sentences: traits.autocapitalization = "sentences"
+        case .allCharacters: traits.autocapitalization = "allCharacters"
+        default: traits.autocapitalization = "none"
+        }
+        switch p.returnKeyType {
+        case .go: traits.returnKeyType = "go"
+        case .search: traits.returnKeyType = "search"
+        case .send: traits.returnKeyType = "send"
+        case .next: traits.returnKeyType = "next"
+        case .done: traits.returnKeyType = "done"
+        default: break
+        }
+        traits.isSecure = p.isSecureTextEntry
+        traits.autocorrection = p.autocorrectionType == .no ? "no" : "default"
+        traits.spellChecking = p.spellCheckingType == .no ? "no" : "default"
+        return FieldKind.from(traits)
     }
 
     // MARK: mic
@@ -147,5 +190,49 @@ final class KeyboardViewController: UIInputViewController {
         s.spacing = 6
         s.distribution = .fillEqually
         return s
+    }
+}
+
+extension KeyboardViewController: KeyboardHost {
+    var field: FieldAccess { proxyField }
+
+    func returnKey(_ action: ReturnAction) { textDocumentProxy.insertText("\n") }
+    func switchKeyboard() { advanceToNextInputMode() }
+    func suggestionsChanged(_ list: [Suggestion]) { /* Suggestions UI follows after device latency validation. */ }
+    func feedback(_ f: Feedback) { }
+
+    func redraw() {
+        let upper = keyboard.isUpperCase()
+        guard renderedLayer != keyboard.layerId || renderedUppercase != upper else { return }
+        renderedLayer = keyboard.layerId
+        renderedUppercase = upper
+        for view in grid.arrangedSubviews {
+            grid.removeArrangedSubview(view)
+            view.removeFromSuperview()
+        }
+        for r in keyboard.rows {
+            var buttons: [UIView] = []
+            for k in r.keys {
+                let title: String
+                switch k {
+                case .char, .layer: title = keyboard.label(k)
+                case .shift: title = "\u{21E7}"
+                case .backspace: title = "\u{232B}"
+                case .space: title = "space"
+                case .returnKey: title = "return"
+                case .nextKeyboard: title = "\u{1F310}"
+                case .spacer: title = ""
+                }
+                if case .spacer = k {
+                    buttons.append(UIView())
+                } else if case .nextKeyboard = k {
+                    globe.isHidden = !needsInputModeSwitchKey
+                    buttons.append(globe)
+                } else {
+                    buttons.append(key(title) { [weak self] in self?.keyboard.tap(k) })
+                }
+            }
+            grid.addArrangedSubview(row(buttons))
+        }
     }
 }
