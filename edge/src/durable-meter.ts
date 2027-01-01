@@ -19,7 +19,7 @@ export class UsageMeterObject extends DurableObject<Env> {
   async reserve(deviceId: string, nowMs: number, limits: Limits): Promise<Reserve> {
     return this.ctx.storage.transactionSync(() => {
       const sql = this.ctx.storage.sql;
-      sql.exec("DELETE FROM hits WHERE ts < ?", nowMs - 60_000);
+      sql.exec("DELETE FROM hits WHERE ts <= ?", nowMs - 60_000);
       const today = day(nowMs);
       if (this.lastCleanupDay !== today) {
         const cutoff = day(nowMs - 2 * 86_400_000);
