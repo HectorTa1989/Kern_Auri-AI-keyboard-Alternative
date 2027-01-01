@@ -17,7 +17,7 @@ Written 2026-12-15, updated after the Workers AI adapter and release gate work. 
 | Check | Result |
 |-------|--------|
 | Kotlin core: 174 tests under kotlinc 2.3.10 | Pass |
-| Android Gradle `:core:testDebugUnitTest :app:assembleDebug` on GitHub Actions | Pass after upgrading to AGP 9.5.0; debug APK artifact produced. Device behavior remains untested |
+| Android Gradle tests, debug and release compilation, release lint on GitHub Actions | Pass after upgrading to AGP 9.5.0; debug APK artifact produced. Device behavior remains untested |
 | Gateway: 179 vitest tests, typecheck, Wrangler dry bundle | Pass; Workers runtime requests and live AI still untested |
 | Swift KernCore on GitHub Actions Ubuntu 24.04 | Pass; live gateway tests still require `KERN_E2E_URL` |
 | Kotlin end-to-end against the live Node gateway (`scripts/e2e.sh`) | Pass: streaming, redline apply, quota, cancel in milliseconds, Unicode, unreachable server |
@@ -57,11 +57,11 @@ node scripts/generate-tokens.mjs --check; node scripts/generate-code.mjs --check
 
 ## Likely first problems
 
-1. **Android Gradle build**: never run (no Maven access in the sandbox). AGP 9.4.0 and Gradle 9.6.0 were checked against release notes. The build files are minimal (no Compose, no Kotlin plugin version to match).
+1. **Android device behavior**: Gradle CI now passes with AGP 9.5.0, but typing latency, other apps' input connections and Redmi 10 memory usage remain unmeasured.
 2. `sourceSets.getByName("main").assets.srcDir("../../spec/dictionary")` in `android/ime/build.gradle.kts` is untested under AGP 9.
 3. Cleartext http to your dev gateway is allowed only in debug builds (`app/src/debug/AndroidManifest.xml`).
 4. The keyboard needs the gateway address set in Kern's settings before the tools do anything. Typing needs nothing.
-5. **iOS**: the XcodeGen project and fastlane have never run. The extension will need an App Transport Security exception for a local http gateway (`NSAllowsLocalNetworking`); not added yet.
+5. **iOS**: XcodeGen and unsigned device compilation run in CI. Fastlane signing and TestFlight have not run. The extension will need an App Transport Security exception for a local http gateway (`NSAllowsLocalNetworking`); not added yet.
 
 ## What is left, by phase
 

@@ -4,29 +4,26 @@ A keyboard with an assistant inside it. Native Kotlin on Android, native Swift o
 `docs/kern-building-plan.md`; the standing rules for AI-assisted work are in `CLAUDE.md`; the per-phase
 prompts are in `docs/prompts/`.
 
-**Status: read `docs/STATUS.md` first.** The gateway, shared logic, Android keyboard and the Swift logic layer are built and checked. The iOS keyboard UI, dictation, the app screens, executors and paywall are not built.
-"a" and backspace. The iOS keyboard types "a", space and backspace and tests the microphone handoff.
-Both exist to measure things on real phones.
+**Status: read `docs/STATUS.md` first.** The Android keyboard builds in CI, and the iOS extension now has a basic typing grid backed by the Swift core. The gateway has a Workers AI adapter, but production still lacks attestation and durable usage limits. Dictation, the full app experience, action executors, and subscriptions remain unfinished. Both keyboards still need real-phone validation.
 
 ## What is verified and what is not
 
 | Part | State |
 |------|-------|
 | Design tokens (`spec/`) and both generated files | Generated and checked in CI. The generator, schema validation and contrast checker were run |
-| Pure Kotlin in `android/core` (latency recorder, suggestion harness, layouts, shift state, redline engine) | Compiled with kotlinc 2.3.10 and 30 tests pass, including shared vectors cross-checked against a Node reference and an exhaustive check of the action-approval state machine. Gradle was not run |
-| Android Gradle project, IME, app, S3 and S5 screens | **Written, never compiled.** No Android SDK in the authoring environment. The `android` workflow is the first real build |
-| Swift packages `KernCore` and `KernUI` | **Written, never compiled.** No Swift toolchain in the authoring environment. The `ios` workflow's Linux job is the first real test run |
-| iOS app, keyboard extension, XcodeGen spec, fastlane | **Written, never compiled.** No Mac. First run is spike S6 |
-| Edge gateway (`edge/`): session, transform and Ask (typed blocks, validated tool proposals), limits, fail-closed config | 166 tests pass under Node 22 and the typecheck is clean. Never run on the Workers runtime. **No real attestation and no real AI provider exist yet**, so it cannot be deployed. See `edge/README.md` |
+| Pure Kotlin in `android/core` (latency recorder, suggestion harness, layouts, shift state, redline engine) | Shared vectors and action-approval tests pass in the Android Gradle CI job |
+| Android Gradle project, IME, app | GitHub CI passes unit tests, debug and release compilation, and release lint. No phone result yet |
+| Swift packages `KernCore` and `KernUI` | KernCore tests pass on GitHub Actions Ubuntu 24.04 |
+| iOS app and keyboard extension | Basic typing grid compiles in macOS CI; signed TestFlight and device use still unverified |
+| Edge gateway (`edge/`) | 179 Node tests, typecheck and Wrangler dry bundle pass. Workers AI adapter has not run live. Attestation and durable metering still block production |
 | All spikes | Code and test scripts are ready. **No result has been measured.** See `docs/phase-0-verdict.md` |
 
 ## First steps
 
-1. Push the repo to GitHub. The `spec-check` and `android` workflows run on their own. Fix whatever the
-   first Android run reports (see "Likely first failures" in `docs/phase-0-verdict.md`).
-2. Download the `kern-debug-apk` artifact from the `android` run and install it on the Redmi 10.
+1. Download the `kern-debug-apk` artifact from a passing `android` run and install it on the Redmi 10.
    Then run spikes S3 and S5 from `docs/spikes/`.
-3. Do the one-time Apple setup in `docs/ios-one-time-setup.md`, then run spikes S6, S1 and S2.
+2. Supply the final Android application ID and iOS bundle prefix before store signing and attestation setup.
+3. Run the Apple setup in `docs/ios-one-time-setup.md`, then test the keyboard and spikes S6, S1 and S2 on the iPhone.
 
 ## Commands (Windows PowerShell)
 
