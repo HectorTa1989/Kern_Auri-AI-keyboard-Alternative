@@ -51,7 +51,7 @@ export function loadConfig(env: Env): Config {
   if (jwtSecret.length < 32) throw new ConfigError("JWT_SECRET must be at least 32 characters");
   const provider = env.PROVIDER ?? "";
   if (provider !== "mock" && provider !== "workers-ai") throw new ConfigError("PROVIDER must be 'mock' or 'workers-ai'");
-  if (provider === "mock" && environment === "production") throw new ConfigError("the mock provider must not run in production (no real provider adapter is implemented yet)");
+  if (provider === "mock" && environment === "production") throw new ConfigError("the mock provider must not run in production");
   if (provider === "workers-ai" && !env.AI) throw new ConfigError("AI binding is required for Workers AI");
   if (environment === "production" && !env.METER) throw new ConfigError("METER binding is required in production");
   return {
