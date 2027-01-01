@@ -37,12 +37,15 @@ final class KeyboardViewController: UIInputViewController {
         configure(micKey, title: "mic")
         micKey.addAction(UIAction { [weak self] _ in self?.micTapped() }, for: .touchUpInside)
 
-        var rows: [UIView] = [grid, row([micKey] + debugKey())]
+        let utility = row([micKey] + debugKey())
+        utility.heightAnchor.constraint(equalToConstant: 40).isActive = true
+        status.heightAnchor.constraint(equalToConstant: 22).isActive = true
+        var rows: [UIView] = [grid, utility]
         rows.insert(status, at: 0)
         let stack = UIStackView(arrangedSubviews: rows)
         stack.axis = .vertical
         stack.spacing = 6
-        stack.distribution = .fillEqually
+        stack.distribution = .fill
         stack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stack)
         NSLayoutConstraint.activate([
