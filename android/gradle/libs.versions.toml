@@ -2,7 +2,7 @@
 # The app and keyboard use only the Android framework (no Compose, no AndroidX), so there is no Kotlin/Compose
 # compiler version to keep in step: AGP 9's built-in Kotlin is all that is needed.
 [versions]
-agp = "9.4.0"
+agp = "9.5.0"
 junit = "4.13.2"
 
 [libraries]

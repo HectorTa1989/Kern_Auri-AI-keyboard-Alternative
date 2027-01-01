@@ -6,6 +6,8 @@ unless stated. Sources I could only reach through search results are marked (sea
 
 ## Verified
 
+| AGP 9.5.0 fixes the library `sourceSets` ClassCastException seen in Android CI; it supports Gradle 9.6.0 and API 37 | [Android Gradle plugin 9.5.0 release notes](https://developer.android.com/build/releases/agp-9-5-0-release-notes), checked 2027-01-01 | Updated `android/gradle/libs.versions.toml`; awaiting CI rerun |
+
 | What | Source | Verdict |
 |------|--------|---------|
 | AGP 9.4.0 (September 2026) exists and needs Gradle 9.6.0; AGP 9.3 needs 9.5.0; AGP 9.2 needs 9.4.1 | developer.android.com AGP 9.4, 9.3, 9.2 release notes (search) | Used AGP 9.4.0 and Gradle 9.6.0. I did not confirm 9.4.x is the newest stable. A later patch may exist |
