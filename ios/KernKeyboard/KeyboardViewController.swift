@@ -37,7 +37,7 @@ final class KeyboardViewController: UIInputViewController {
         configure(micKey, title: "mic")
         micKey.addAction(UIAction { [weak self] _ in self?.micTapped() }, for: .touchUpInside)
 
-        let utility = row([micKey] + debugKey())
+        let utility = row([globe, micKey] + debugKey())
         utility.heightAnchor.constraint(equalToConstant: 40).isActive = true
         status.heightAnchor.constraint(equalToConstant: 22).isActive = true
         var rows: [UIView] = [grid, utility]
@@ -82,6 +82,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
+        globe.isHidden = !needsInputModeSwitchKey
     }
 
     override func textDidChange(_ textInput: UITextInput?) {
@@ -229,8 +230,7 @@ extension KeyboardViewController: KeyboardHost {
                 if case .spacer = k {
                     buttons.append(UIView())
                 } else if case .nextKeyboard = k {
-                    globe.isHidden = !needsInputModeSwitchKey
-                    buttons.append(globe)
+                    buttons.append(UIView())
                 } else {
                     buttons.append(key(title) { [weak self] in self?.keyboard.tap(k) })
                 }
