@@ -18,8 +18,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-      - name: Unit tests and debug APK
-        run: ./gradlew :core:testDebugUnitTest :app:assembleDebug --stacktrace
+      - name: Unit tests, debug APK, and release checks
+        run: ./gradlew :core:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:lintRelease --stacktrace
       - name: Keep the APK so it can be installed on a phone without Android Studio
         uses: actions/upload-artifact@v4
         with:
