@@ -1,6 +1,7 @@
 # UNVERIFIED in Phase 0: no Mac available when this was written. The first run is spike S6.
 name: ios
 on:
+  workflow_dispatch:
   push:
     paths: ["ios/**", "spec/**", ".github/workflows/ios.yml"]
   pull_request:
@@ -40,7 +41,7 @@ jobs:
 
   beta:
     # Runs only after the one-time Apple setup is done (docs/ios-one-time-setup.md) and IOS_BETA=true is set.
-    if: github.ref == 'refs/heads/main' && vars.IOS_BETA == 'true'
+    if: github.ref == 'refs/heads/master' && vars.IOS_BETA == 'true'
     needs: [core-tests, build]
     runs-on: macos-latest
     steps:
