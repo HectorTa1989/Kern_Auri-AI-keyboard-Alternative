@@ -8,7 +8,8 @@ the prompts are `spec/prompts/*.yaml`, bundled into `src/generated/prompts.ts` b
 npm ci
 npm run generate:check   # bundled prompts match spec/prompts
 npm run typecheck
-npm test                 # 166 tests, run under Node; they use only Web-standard APIs
+npm test                 # gateway tests, run under Node; they use only Web-standard APIs
+npm exec -- wrangler deploy --dry-run  # bundle and config check; no deployment
 ```
 
 ## What is real and what is not
@@ -21,11 +22,11 @@ npm test                 # 166 tests, run under Node; they use only Web-standard
 | Ask: typed answer blocks, one retry then a plain-text fallback, proposals always forced to need approval, tool arguments validated (real dates, offsets, end after start) | Implemented and tested against a mock provider. Blocks arrive after the model finishes; there is no token streaming yet |
 | Logging: counters only, a type that cannot carry text, plus tests that a canary string never reaches any console method | Implemented and tested |
 | **Device attestation** (Play Integrity, App Attest) | **Not implemented.** With the dev bypass off, `UnimplementedVerifier` rejects everything. See `docs/gateway-setup.md` |
-| **A real AI provider** | **Not implemented.** Only `MockProvider` exists. Production refuses to start until one is added |
+| **A real AI provider** | Workers AI adapter and binding added for `@cf/google/gemma-4-26b-a4b-it`. Tested with a fake binding; no live inference or quality/latency evaluation yet. Transform responses arrive after the whole model completion |
 | **Durable per-device metering** | **Not implemented.** `InMemoryMeter` is per isolate. Production needs Durable Objects |
-| Running on the Workers runtime (`wrangler dev`) | **Not run.** Wrangler was not available. `wrangler.toml` is unverified |
+| Wrangler bundle | `wrangler deploy --dry-run` passes. Runtime requests and live inference have not been tested |
 
-Because of the last three rows, this gateway cannot be deployed to production yet, on purpose.
+Device attestation and durable metering still block production. The default Wrangler environment is production; use `npm exec -- wrangler dev --env development` for the mock gateway. Workers AI calls, including local calls with a remote binding, can incur charges. Never use the development bypass for a public deployment.
 
 ## Security notes
 

@@ -7,14 +7,14 @@ Apple's documents and **must be checked against the current official pages befor
 
 1. Create a Cloudflare account and install Wrangler (`npm i -D wrangler` inside `edge/`, or use your global install).
 2. Set the secret: `wrangler secret put JWT_SECRET` with at least 32 random characters.
-3. `wrangler dev` to try it locally. This has never been run; expect small fixes.
-4. Do **not** deploy to production yet. `loadConfig` will refuse to start until a real provider adapter exists.
+3. `npm exec -- wrangler dev --env development` to try the mock gateway locally.
+4. Do **not** deploy to production yet. Real device attestation and durable metering are still missing.
 
-## 2. Choose a provider (decision needed)
+## 2. Provider choice
 
-Pick the AI provider and the models for each task (a small fast one for fix and translate, a mid one for rephrase and
-continue). I did not price any provider. Check current pricing pages and tell me your choice. Then the adapter is one
-file implementing `Provider` in `src/providers/`, plus a secret `PROVIDER_API_KEY`.
+Cloudflare Workers AI is selected. `src/providers/workers-ai.ts` uses a single launch-evaluation model,
+`@cf/google/gemma-4-26b-a4b-it`, through the `AI` binding. There is no provider API key in the client or Worker.
+The model has not been run live; measure quality, latency and cost on the eval set before release.
 
 ## 3. Android: Play Integrity
 

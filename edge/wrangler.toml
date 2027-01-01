@@ -1,11 +1,21 @@
-# Phase 2 skeleton. Not deployed. Production is blocked in code until a real provider adapter and real
-# attestation verifiers exist (see src/env.ts). Secrets are set with `wrangler secret put`, never committed:
+# Production requests remain blocked until real attestation and durable metering exist.
+# Secrets are set with `wrangler secret put`, never committed:
 #   JWT_SECRET (at least 32 random characters)
 name = "kern-gateway"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 
+[ai]
+binding = "AI"
+
 [vars]
+ENVIRONMENT = "production"
+PROVIDER = "workers-ai"
+
+[env.development.vars]
 ENVIRONMENT = "development"
 ALLOW_DEV_BYPASS = "true"
 PROVIDER = "mock"
+
+[env.development.ai]
+binding = "AI"

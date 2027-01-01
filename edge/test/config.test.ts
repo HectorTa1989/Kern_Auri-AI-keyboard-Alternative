@@ -21,6 +21,11 @@ describe("loadConfig fails closed", () => {
     expect(() => loadConfig({ ENVIRONMENT: "test", JWT_SECRET: "k".repeat(32) })).toThrow(/PROVIDER/);
     expect(() => loadConfig({ ...good, PROVIDER: "acme" })).toThrow(/PROVIDER/);
   });
+  it("requires an AI binding for Workers AI", () => {
+    expect(() => loadConfig({ ...good, PROVIDER: "workers-ai", ENVIRONMENT: "production" })).toThrow(/AI binding/);
+    const c = loadConfig({ ...good, PROVIDER: "workers-ai", ENVIRONMENT: "production", AI: { run: async () => ({}) } });
+    expect(c.provider).toBe("workers-ai");
+  });
   it("refuses an unknown ENVIRONMENT", () => {
     expect(() => loadConfig({ ...good, ENVIRONMENT: "staging" })).toThrow(/ENVIRONMENT/);
   });
