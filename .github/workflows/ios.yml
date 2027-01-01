@@ -8,7 +8,8 @@ on:
     paths: ["ios/**", "spec/**", ".github/workflows/ios.yml"]
 jobs:
   core-tests:
-    runs-on: ubuntu-latest
+    # setup-swift@v2 does not recognise ubuntu-latest's 26.04 image yet.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: swift-actions/setup-swift@v2
