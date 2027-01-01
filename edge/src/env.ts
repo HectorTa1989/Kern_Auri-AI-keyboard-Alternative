@@ -4,6 +4,7 @@ export interface Env {
   JWT_SECRET?: string;
   PROVIDER?: string;
   AI?: WorkersAiBinding;
+  METER?: DurableObjectNamespace<import("./durable-meter").UsageMeterObject>;
   KILL_SWITCH?: string;
   FREE_DAILY_TRANSFORMS?: string;
   RATE_PER_MINUTE?: string;
@@ -52,6 +53,7 @@ export function loadConfig(env: Env): Config {
   if (provider !== "mock" && provider !== "workers-ai") throw new ConfigError("PROVIDER must be 'mock' or 'workers-ai'");
   if (provider === "mock" && environment === "production") throw new ConfigError("the mock provider must not run in production (no real provider adapter is implemented yet)");
   if (provider === "workers-ai" && !env.AI) throw new ConfigError("AI binding is required for Workers AI");
+  if (environment === "production" && !env.METER) throw new ConfigError("METER binding is required in production");
   return {
     environment, allowDevBypass, jwtSecret, provider,
     killSwitch: env.KILL_SWITCH === "1" || env.KILL_SWITCH === "true",

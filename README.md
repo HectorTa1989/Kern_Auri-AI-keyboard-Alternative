@@ -4,7 +4,7 @@ A keyboard with an assistant inside it. Native Kotlin on Android, native Swift o
 `docs/kern-building-plan.md`; the standing rules for AI-assisted work are in `CLAUDE.md`; the per-phase
 prompts are in `docs/prompts/`.
 
-**Status: read `docs/STATUS.md` first.** The Android keyboard builds in CI, and the iOS extension now has a basic typing grid backed by the Swift core. The gateway has a Workers AI adapter, but production still lacks attestation and durable usage limits. Dictation, the full app experience, action executors, and subscriptions remain unfinished. Both keyboards still need real-phone validation.
+**Status: read `docs/STATUS.md` first.** The Android keyboard builds in CI, and the iOS extension now has a basic typing grid backed by the Swift core. The gateway has a Workers AI adapter and a durable meter, but production still lacks attestation and live validation. Dictation, the full app experience, action executors, and subscriptions remain unfinished. Both keyboards still need real-phone validation.
 
 ## What is verified and what is not
 
@@ -15,7 +15,7 @@ prompts are in `docs/prompts/`.
 | Android Gradle project, IME, app | GitHub CI passes unit tests, debug and release compilation, and release lint. No phone result yet |
 | Swift packages `KernCore` and `KernUI` | KernCore tests pass on GitHub Actions Ubuntu 24.04 |
 | iOS app and keyboard extension | Basic typing grid compiles in macOS CI; signed TestFlight and device use still unverified |
-| Edge gateway (`edge/`) | 179 Node tests, typecheck and Wrangler dry bundle pass. Workers AI adapter has not run live. Attestation and durable metering still block production |
+| Edge gateway (`edge/`) | 179 Node tests, typecheck and Wrangler dry bundle pass. Workers AI and durable metering have not run live. Attestation and strict cost limits still block production |
 | All spikes | Code and test scripts are ready. **No result has been measured.** See `docs/phase-0-verdict.md` |
 
 ## First steps

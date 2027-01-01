@@ -6,6 +6,8 @@ unless stated. Sources I could only reach through search results are marked (sea
 
 ## Verified
 
+| SQLite Durable Object RPC, SQL storage and class export configuration | [Cloudflare getting started](https://developers.cloudflare.com/durable-objects/get-started/), [SQLite storage API](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/), checked 2027-01-01 | Wrangler dry bundle passes; live runtime behavior and cost accounting remain unverified |
+
 | iOS custom keyboard text proxy can insert/delete, read context and selection, inspect input traits, and move the insertion point | [Apple UITextDocumentProxy](https://developer.apple.com/documentation/uikit/uitextdocumentproxy) and [text interaction guide](https://developer.apple.com/documentation/uikit/handling-text-interactions-in-custom-keyboards), checked 2027-01-01 | Used for `ProxyField`; the mapping of Character counts to host field offsets still needs device tests |
 
 | Workers AI `AI` binding and Gemma 4 model ID | [Cloudflare Workers AI bindings](https://developers.cloudflare.com/workers-ai/configuration/bindings/) and [Gemma 4 model page](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/), checked 2027-01-01 | Wrangler dry bundles production and development configs; inference response is checked with a fake binding, not a live model |

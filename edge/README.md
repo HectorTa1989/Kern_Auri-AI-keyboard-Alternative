@@ -23,10 +23,10 @@ npm exec -- wrangler deploy --dry-run  # bundle and config check; no deployment
 | Logging: counters only, a type that cannot carry text, plus tests that a canary string never reaches any console method | Implemented and tested |
 | **Device attestation** (Play Integrity, App Attest) | **Not implemented.** With the dev bypass off, `UnimplementedVerifier` rejects everything. See `docs/gateway-setup.md` |
 | **A real AI provider** | Workers AI adapter and binding added for `@cf/google/gemma-4-26b-a4b-it`. Tested with a fake binding; no live inference or quality/latency evaluation yet. Transform responses arrive after the whole model completion |
-| **Durable per-device metering** | **Not implemented.** `InMemoryMeter` is per isolate. Production needs Durable Objects |
+| **Durable per-device metering** | SQLite Durable Object implementation added for per-device rate and daily limits plus a global token counter. Typecheck and Wrangler dry bundle pass. It has not been runtime tested on Workers; the token budget is checked before requests and charged after, so concurrent requests may cross its threshold |
 | Wrangler bundle | `wrangler deploy --dry-run` passes. Runtime requests and live inference have not been tested |
 
-Device attestation and durable metering still block production. The default Wrangler environment is production; use `npm exec -- wrangler dev --env development` for the mock gateway. Workers AI calls, including local calls with a remote binding, can incur charges. Never use the development bypass for a public deployment.
+Device attestation, metering runtime tests and strict cost limits still block production. The default Wrangler environment is production; use `npm exec -- wrangler dev --env development` for the mock gateway. Workers AI calls, including local calls with a remote binding, can incur charges. Never use the development bypass for a public deployment.
 
 ## Security notes
 

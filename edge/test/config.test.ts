@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ConfigError, loadConfig } from "../src/env";
+import { ConfigError, loadConfig, type Env } from "../src/env";
 
 const good = { ENVIRONMENT: "test", JWT_SECRET: "k".repeat(32), PROVIDER: "mock" };
 
@@ -23,7 +23,9 @@ describe("loadConfig fails closed", () => {
   });
   it("requires an AI binding for Workers AI", () => {
     expect(() => loadConfig({ ...good, PROVIDER: "workers-ai", ENVIRONMENT: "production" })).toThrow(/AI binding/);
-    const c = loadConfig({ ...good, PROVIDER: "workers-ai", ENVIRONMENT: "production", AI: { run: async () => ({}) } });
+    expect(() => loadConfig({ ...good, PROVIDER: "workers-ai", ENVIRONMENT: "production", AI: { run: async () => ({}) } })).toThrow(/METER binding/);
+    const c = loadConfig({ ...good, PROVIDER: "workers-ai", ENVIRONMENT: "production", AI: { run: async () => ({}) },
+      METER: {} as NonNullable<Env["METER"]> });
     expect(c.provider).toBe("workers-ai");
   });
   it("refuses an unknown ENVIRONMENT", () => {

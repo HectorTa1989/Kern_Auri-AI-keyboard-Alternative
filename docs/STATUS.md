@@ -7,7 +7,7 @@ Written 2026-12-15, updated after the Workers AI adapter and release gate work. 
 | Area | State |
 |------|-------|
 | Design tokens, layouts, shift state, redline engine, approval state machine | Done. One spec in `spec/`, implemented in Kotlin, Swift and (for the reference and tokens) Node, all passing the same vectors |
-| Gateway (`edge/`): session, transform (SSE), Ask with typed blocks and validated tool proposals, limits, fail-closed config, logging | 179 tests pass. A Cloudflare Workers AI adapter is written and Wrangler bundles both environments. **Not production ready**: no real attestation or durable metering; live inference has not been evaluated |
+| Gateway (`edge/`): session, transform (SSE), Ask with typed blocks and validated tool proposals, limits, fail-closed config, logging | 179 tests pass. A Cloudflare Workers AI adapter and SQLite Durable Object meter are written. **Not production ready**: no real attestation, the meter has not been runtime tested, live inference has not been evaluated, and the token budget is not a strict reservation |
 | **Android keyboard** (`android/`) | Written, framework-only (no Compose, no AndroidX): Canvas key grid, layers, shift, long-press alternates, backspace repeat, autocorrect with undo, suggestions, clipboard strip, tone strip with variable-font morph, tool row, redline sheet, language picker, ledger, accessibility nodes, haptics. Companion app: setup, settings, ledger screen, font-morph spike |
 | **Swift logic** (`ios/Packages/KernCore`) | Same logic as Android in pure Swift: controller, suggester, text capture, redline session, ledger, SSE, gateway client, tool flow |
 | **iOS keyboard UI** | A UIKit button grid now uses `KernCore` layouts and typing logic, including text field type selection. The strips, redline sheet, suggestion presentation, settings and AI tools are not yet connected; device touch behavior is untested |
@@ -69,7 +69,7 @@ node scripts/generate-tokens.mjs --check; node scripts/generate-code.mjs --check
 |-------|-----------|
 | 0 | Run the spikes on your phones (S1, S2, S3, S5, S6) and fill in the spike docs. Apple one-time setup |
 | 1 | **iOS UIKit keyboard UI** (key grid, strips, tone strip, tool row, sheet) on top of KernCore. Android: measure latency and memory on the Redmi 10. A licensed word list to replace the development dictionary |
-| 2 | Real device attestation (Play Integrity, App Attest). Durable metering. iOS gateway wiring. Eval sets. Run the Workers AI adapter against a real model |
+| 2 | Real device attestation (Play Integrity, App Attest). Runtime-test durable metering and make its cost cap strict. iOS gateway wiring. Eval sets. Run the Workers AI adapter against a real model |
 | 3 | **Dictation**: not started on either platform. Needs an ASR provider decision, a gateway endpoint, Android recording and voice-activity detection, and the iOS app-holds-the-mic flow (spike S1 first) |
 | 4 | **The app**: Ask screen with typed blocks (gateway side is done), personas, memory, Library (record, transcribe, summarise), notes, export, storage. Nothing built on the client |
 | 5 | Action executors (calendar, reminders, contacts) and the press-and-hold approval slip. The decision logic is done and exhaustively checked; the UI and executors are not |

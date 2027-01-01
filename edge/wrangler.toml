@@ -8,6 +8,14 @@ compatibility_date = "2026-12-01"
 [ai]
 binding = "AI"
 
+[[durable_objects.bindings]]
+name = "METER"
+class_name = "UsageMeterObject"
+
+[exports.UsageMeterObject]
+type = "durable-object"
+storage = "sqlite"
+
 [vars]
 ENVIRONMENT = "production"
 PROVIDER = "workers-ai"
